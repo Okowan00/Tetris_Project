@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{7A3C2E51-9B4D-4F6E-8C21-5D0B6A9E4F13}</ProjectGuid>
+    <RootNamespace>WitchCastleTetris</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level4</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level4</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Optimization>MaxSpeed</Optimization>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="src\app\Game.cpp" />
+    <ClCompile Include="src\app\main.cpp" />
+    <ClCompile Include="src\core\Board.cpp" />
+    <ClCompile Include="src\core\PieceGenerator.cpp" />
+    <ClCompile Include="src\core\Playfield.cpp" />
+    <ClCompile Include="src\core\Tetromino.cpp" />
+    <ClCompile Include="src\curse\Curse.cpp" />
+    <ClCompile Include="src\curse\CurseBook.cpp" />
+    <ClCompile Include="src\curse\Effect.cpp" />
+    <ClCompile Include="src\curse\Trigger.cpp" />
+    <ClCompile Include="src\platform\Audio.cpp" />
+    <ClCompile Include="src\platform\BeepAudio.cpp" />
+    <ClCompile Include="src\platform\Console.cpp" />
+    <ClCompile Include="src\platform\PosixConsole.cpp" />
+    <ClCompile Include="src\platform\TextUtil.cpp" />
+    <ClCompile Include="src\platform\WinConsole.cpp" />
+    <ClCompile Include="src\scene\PlayScene.cpp" />
+    <ClCompile Include="src\scene\PlayView.cpp" />
+    <ClCompile Include="src\scene\RoomPlay.cpp" />
+    <ClCompile Include="src\scene\StoryScenes.cpp" />
+    <ClCompile Include="src\scene\StoryView.cpp" />
+    <ClCompile Include="src\story\Castle.cpp" />
+    <ClCompile Include="src\story\StoryScript.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\app\Game.h" />
+    <ClInclude Include="src\common\Color.h" />
+    <ClInclude Include="src\common\GameError.h" />
+    <ClInclude Include="src\core\Board.h" />
+    <ClInclude Include="src\core\PieceGenerator.h" />
+    <ClInclude Include="src\core\Playfield.h" />
+    <ClInclude Include="src\core\Rules.h" />
+    <ClInclude Include="src\core\Tetromino.h" />
+    <ClInclude Include="src\curse\Curse.h" />
+    <ClInclude Include="src\curse\CurseBook.h" />
+    <ClInclude Include="src\curse\Effect.h" />
+    <ClInclude Include="src\curse\Trigger.h" />
+    <ClInclude Include="src\platform\Audio.h" />
+    <ClInclude Include="src\platform\BeepAudio.h" />
+    <ClInclude Include="src\platform\Console.h" />
+    <ClInclude Include="src\platform\Input.h" />
+    <ClInclude Include="src\platform\PosixConsole.h" />
+    <ClInclude Include="src\platform\TextUtil.h" />
+    <ClInclude Include="src\platform\WinConsole.h" />
+    <ClInclude Include="src\scene\PlayScene.h" />
+    <ClInclude Include="src\scene\PlayView.h" />
+    <ClInclude Include="src\scene\RoomPlay.h" />
+    <ClInclude Include="src\scene\Scene.h" />
+    <ClInclude Include="src\scene\StoryScenes.h" />
+    <ClInclude Include="src\scene\StoryView.h" />
+    <ClInclude Include="src\story\Castle.h" />
+    <ClInclude Include="src\story\StoryScript.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

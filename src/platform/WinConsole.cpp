@@ -1,0 +1,97 @@
+﻿#ifdef _WIN32
+#include "platform/WinConsole.h"
+#include "common/GameError.h"
+#include "platform/TextUtil.h"
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <conio.h>
+
+namespace {
+// 원본의 #define EXT_KEY, KEY_LEFT ... 값
+constexpr int kExtKey = 0xE0;     // 방향키를 누르면 먼저 들어오는 값
+constexpr int kKeyLeft = 0x4b;
+constexpr int kKeyRight = 0x4d;
+constexpr int kKeyUp = 0x48;
+constexpr int kKeyDown = 0x50;
+
+void setCursorVisible(HANDLE out, bool visible)
+{
+    CONSOLE_CURSOR_INFO info{};
+    info.dwSize = 1;
+    info.bVisible = visible ? TRUE : FALSE;
+    SetConsoleCursorInfo(out, &info);
+}
+} // namespace
+
+WinConsole::WinConsole()
+    : out_(GetStdHandle(STD_OUTPUT_HANDLE))
+{
+    CONSOLE_SCREEN_BUFFER_INFO info{};
+    if (out_ == INVALID_HANDLE_VALUE || out_ == nullptr || !GetConsoleScreenBufferInfo(out_, &info)) {
+        throw ConsoleError("콘솔 창을 찾을 수 없습니다. 명령 프롬프트나 Visual Studio에서 실행해 주세요.");
+    }
+    // /utf-8로 빌드한 경우에만 콘솔을 UTF-8로 전환 (기본 빌드는 CP949 그대로)
+    if (text::kUtf8Literals) SetConsoleOutputCP(CP_UTF8);
+    // 원본은 커서를 gotoxy(77,23)으로 치웠지만, 여기서는 커서를 아예 숨긴다
+    setCursorVisible(out_, false);
+}
+
+WinConsole::~WinConsole()
+{
+    setColor(Color::Gray, Color::Black);
+    setCursorVisible(out_, true);
+}
+
+void WinConsole::moveTo(int x, int y)
+{
+    COORD pos{ static_cast<SHORT>(x), static_cast<SHORT>(y) };
+    SetConsoleCursorPosition(out_, pos);
+}
+
+void WinConsole::setColor(Color fg, Color bg)
+{
+    WORD attr = static_cast<WORD>(static_cast<int>(fg) | (static_cast<int>(bg) << 4));
+    SetConsoleTextAttribute(out_, attr);
+}
+
+void WinConsole::write(const std::string& text)
+{
+    DWORD written = 0;
+    WriteConsoleA(out_, text.data(), static_cast<DWORD>(text.size()), &written, nullptr);
+}
+
+void WinConsole::clear()
+{
+    CONSOLE_SCREEN_BUFFER_INFO info{};
+    GetConsoleScreenBufferInfo(out_, &info);
+    DWORD size = static_cast<DWORD>(info.dwSize.X) * info.dwSize.Y;
+    COORD home{ 0, 0 };
+    DWORD n = 0;
+    FillConsoleOutputCharacterA(out_, ' ', size, home, &n);
+    FillConsoleOutputAttribute(out_, static_cast<WORD>(Color::Gray), size, home, &n);
+    SetConsoleCursorPosition(out_, home);
+    setCursorVisible(out_, false);
+}
+
+std::optional<Input> WinConsole::pollKey()
+{
+    if (!_kbhit()) return std::nullopt;
+
+    // 원본은 _getche()를 썼지만 입력 글자가 화면에 찍히지 않도록 _getch() 사용
+    int c = _getch();
+    if (c == kExtKey || c == 0) {
+        switch (_getch()) {
+        case kKeyLeft:   return Input{ Key::Left, 0 };
+        case kKeyRight:  return Input{ Key::Right, 0 };
+        case kKeyUp:     return Input{ Key::Up, 0 };
+        case kKeyDown:   return Input{ Key::Down, 0 };
+        default:        return Input{ Key::Other, 0 };
+        }
+    }
+    return inputFromChar(c);
+}
+
+#endif
