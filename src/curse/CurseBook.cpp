@@ -1,5 +1,6 @@
 ﻿#include "curse/CurseBook.h"
 #include <string>
+#include <type_traits>
 #include <utility>
 #include <vector>
 #include "common/GameError.h"
@@ -10,6 +11,9 @@ namespace {
 template <typename... Effects>
 std::vector<std::unique_ptr<Effect>> effects(std::unique_ptr<Effects>... list)
 {
+    static_assert(((std::is_base_of_v<RuleEffect, Effects> ||
+                    std::is_base_of_v<InstantEffect, Effects>) && ...),
+                  "A curse effect must implement RuleEffect or InstantEffect");
     std::vector<std::unique_ptr<Effect>> result;
     (result.push_back(std::move(list)), ...);
     return result;
