@@ -16,6 +16,9 @@ public:
     virtual void setColor(Color fg, Color bg = Color::Black) = 0;         // SetColor
     virtual void write(const std::string& text) = 0;                     // printf
     virtual void clear() = 0;                                            // system("cls")
+    virtual int rows() const { return 25; }                              // 창에 보이는 줄 수
+    // 글자 한 칸의 위쪽 절반과 아래쪽 절반을 다른 색으로 칠한다 (지원하지 않으면 그리지 않음)
+    virtual void writeHalfBlock(Color, Color) {}
     virtual void flush() {}                                              // 버퍼를 화면에 반영
     virtual std::optional<Input> pollKey() = 0;                          // _kbhit + _getch
 

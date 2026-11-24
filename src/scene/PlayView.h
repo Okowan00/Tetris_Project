@@ -8,6 +8,7 @@
 #include "core/Board.h"
 #include "core/Playfield.h"
 #include "platform/Console.h"
+#include "scene/SpriteView.h"
 
 // 오른쪽 정보창에 보여 줄 내용
 struct HudInfo {
@@ -30,7 +31,7 @@ struct HudInfo {
 class PlayView {
 public:
     static constexpr int kOriginX = 5;    // 원본 ab_x
-    static constexpr int kOriginY = 1;    // 원본 ab_y
+    static constexpr int kOriginY = 1;    // 원본 ab_y (캐릭터를 그릴 자리가 없을 때)
     static constexpr int kPanelX = 36;    // 오른쪽 정보창 시작 열
     static constexpr int kPanelWidth = 43;
     static constexpr int kStatusY = 17;
@@ -41,6 +42,7 @@ public:
 
     void drawPlayfield(const Playfield& field, Color wallColor, bool showBoard);
     void drawNext(std::optional<int> shape, Color frameColor);   // nullopt면 가려진 상태
+    void drawCharacters(double seconds);   // seconds: 애니메이션 진행 시간
     void drawHud(const HudInfo& hud);
     void drawStatus(const std::string& message, Color color);    // 상태 줄에 임시 메시지
     void animateLineClear(const std::vector<int>& rows);         // 원본 check_full_line의 파란 줄 연출
@@ -56,7 +58,13 @@ private:
 
     static constexpr int kNextSize = 6;   // 테두리 포함 6x6
 
+    using Frame = std::array<std::array<Cell, Board::kCols>, Board::kRows>;
+
     Console& con_;
+    bool showCharacters_;   // 창이 충분히 높으면 판 위에 마녀, 아래에 왕자를 그린다
+    int originY_;
+    SpriteView witch_;
+    SpriteView prince_;
     std::array<std::array<Cell, Board::kCols>, Board::kRows> shown_{};
     std::array<std::array<Cell, kNextSize>, kNextSize> shownNext_{};
     bool valid_ = false;
@@ -65,6 +73,7 @@ private:
 
     static Cell cellFor(CellType type, Color wallColor);
     static Cell blockCell(Color color);
+    void drawMagic(const Playfield& field, Frame& frame) const;
     void putCell(int screenX, int screenY, const Cell& cell);
     void hudLine(int y, const std::string& text, Color color);
 };

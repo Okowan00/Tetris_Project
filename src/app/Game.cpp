@@ -1,12 +1,14 @@
 ﻿#include "app/Game.h"
 #include <memory>
 #include <random>
+#include "scene/Characters.h"
 #include "scene/Scene.h"
 #include "scene/StoryScenes.h"
 
 Game::Game(Console& console, Audio& audio)
     : console_(console), audio_(audio)
 {
+    characters::loadAll();
 }
 
 void Game::run()

@@ -3,6 +3,7 @@
 #include <vector>
 #include "curse/CurseBook.h"
 #include "platform/TextUtil.h"
+#include "scene/Characters.h"
 #include "scene/PlayScene.h"
 #include "scene/StoryView.h"
 
@@ -42,8 +43,12 @@ std::unique_ptr<Scene> TitleScene::run(GameContext& context)
     for (int i = 0; i < 3; ++i) context.console.print(menuX, 16 + i, menu[i], Color::Yellow);
     view.footer("번호를 누르세요");
 
+    std::vector<SpriteView> cast;
+    cast.emplace_back(context.console, characters::prince(), 5, 14);
+    cast.emplace_back(context.console, characters::princess(), 60, 14);
+
     while (true) {
-        const Input in = view.waitKey();
+        const Input in = view.waitKey(cast);
         if (isChar(in, '1') || in.key == Key::Enter) {
             context.score = 0;
             return std::make_unique<PrologueScene>();

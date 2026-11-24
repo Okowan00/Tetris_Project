@@ -51,6 +51,9 @@
     <ClCompile Include="src\platform\TextUtil.cpp">
       <Filter></Filter>
     </ClCompile>
+    <ClCompile Include="src\platform\ResourcePath.cpp">
+      <Filter></Filter>
+    </ClCompile>
     <ClCompile Include="src\platform\WinConsole.cpp">
       <Filter></Filter>
     </ClCompile>
@@ -58,6 +61,21 @@
       <Filter></Filter>
     </ClCompile>
     <ClCompile Include="src\scene\PlayView.cpp">
+      <Filter></Filter>
+    </ClCompile>
+    <ClCompile Include="src\scene\Animation.cpp">
+      <Filter></Filter>
+    </ClCompile>
+    <ClCompile Include="src\scene\AnimationFile.cpp">
+      <Filter></Filter>
+    </ClCompile>
+    <ClCompile Include="src\scene\Characters.cpp">
+      <Filter></Filter>
+    </ClCompile>
+    <ClCompile Include="src\scene\Sprite.cpp">
+      <Filter></Filter>
+    </ClCompile>
+    <ClCompile Include="src\scene\SpriteView.cpp">
       <Filter></Filter>
     </ClCompile>
     <ClCompile Include="src\scene\RoomPlay.cpp">
@@ -131,6 +149,9 @@
     <ClInclude Include="src\platform\TextUtil.h">
       <Filter></Filter>
     </ClInclude>
+    <ClInclude Include="src\platform\ResourcePath.h">
+      <Filter></Filter>
+    </ClInclude>
     <ClInclude Include="src\platform\WinConsole.h">
       <Filter></Filter>
     </ClInclude>
@@ -138,6 +159,21 @@
       <Filter></Filter>
     </ClInclude>
     <ClInclude Include="src\scene\PlayView.h">
+      <Filter></Filter>
+    </ClInclude>
+    <ClInclude Include="src\scene\Animation.h">
+      <Filter></Filter>
+    </ClInclude>
+    <ClInclude Include="src\scene\AnimationFile.h">
+      <Filter></Filter>
+    </ClInclude>
+    <ClInclude Include="src\scene\Characters.h">
+      <Filter></Filter>
+    </ClInclude>
+    <ClInclude Include="src\scene\Sprite.h">
+      <Filter></Filter>
+    </ClInclude>
+    <ClInclude Include="src\scene\SpriteView.h">
       <Filter></Filter>
     </ClInclude>
     <ClInclude Include="src\scene\RoomPlay.h">

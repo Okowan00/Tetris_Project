@@ -12,6 +12,8 @@ public:
     void setColor(Color fg, Color bg) override;
     void write(const std::string& text) override;
     void clear() override;
+    int rows() const override;
+    void writeHalfBlock(Color top, Color bottom) override;
     std::optional<Input> pollKey() override;
 
 private:

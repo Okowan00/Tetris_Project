@@ -2,6 +2,7 @@
 #include <cstdio>
 #include <initializer_list>
 #include "platform/TextUtil.h"
+#include "scene/Characters.h"
 
 namespace {
 // 칸 하나는 콘솔에서 가로 2칸. 원본은 ■ 문자를 썼지만 콘솔·터미널마다 폭이 달라져서
@@ -10,10 +11,18 @@ const char* const kBlank = "  ";
 const char* const kBlock = "[]";
 const char* const kPoison = "><";
 const char* const kHidden = "??";
+const char* const kMagic = " *";
+constexpr bool kMagicEnabled = false;   // true로 바꾸면 마법 가루가 나온다
+constexpr int kMagicRows = 6;   // 마녀의 마법이 보이는 높이
+constexpr int kCenterX = PlayView::kOriginX + Board::kCols;   // 판의 가운데 (칸 하나가 가로 2칸)
 } // namespace
 
 PlayView::PlayView(Console& console)
-    : con_(console)
+    : con_(console),
+      showCharacters_(console.rows() >= characters::witch().textRows() + Board::kRows + characters::prince().textRows()),
+      originY_(showCharacters_ ? characters::witch().textRows() : kOriginY),
+      witch_(console, characters::witch(), kCenterX - characters::witch().width() / 2, 0),
+      prince_(console, characters::prince(), kCenterX - characters::prince().width() / 2, originY_ + Board::kRows)
 {
 }
 
@@ -22,6 +31,8 @@ void PlayView::invalidate()
     valid_ = false;
     nextLabelDrawn_ = false;
     hudCache_.clear();
+    witch_.invalidate();
+    prince_.invalidate();
 }
 
 PlayView::Cell PlayView::blockCell(Color color)
@@ -47,12 +58,32 @@ void PlayView::putCell(int screenX, int screenY, const Cell& cell)
     con_.write(cell.text);
 }
 
+void PlayView::drawCharacters(double seconds)
+{
+    if (!showCharacters_) return;
+    witch_.draw(seconds);
+    prince_.draw(seconds);
+}
+
+// 블록이 막 떨어질 때 마녀와 블록 사이의 빈칸에 마법 가루를 뿌린다
+void PlayView::drawMagic(const Playfield& field, Frame& frame) const
+{
+    const int top = field.piece().y();
+    if (top > kMagicRows) return;
+    for (int r = 0; r < top; ++r) {
+        for (int c = Board::kCols / 2 - 1; c <= Board::kCols / 2; ++c) {
+            if ((r + c + top) % 2 != 0 || field.board().at(r, c) != CellType::Empty) continue;
+            frame[r][c] = Cell{ kMagic, r % 2 == 0 ? Color::Violet : Color::Yellow, Color::Black };
+        }
+    }
+}
+
 void PlayView::drawPlayfield(const Playfield& field, Color wallColor, bool showBoard)
 {
     const Board& board = field.board();
     const Tetromino& piece = field.piece();
     const bool hidden = !showBoard;
-    std::array<std::array<Cell, Board::kCols>, Board::kRows> frame{};
+    Frame frame{};
 
     for (int r = 0; r < Board::kRows; ++r) {
         for (int c = 0; c < Board::kCols; ++c) {
@@ -63,6 +94,9 @@ void PlayView::drawPlayfield(const Playfield& field, Color wallColor, bool showB
     }
 
     if (!hidden) {
+        if constexpr (kMagicEnabled) {
+            if (showCharacters_) drawMagic(field, frame);
+        }
         for (int i = 0; i < Tetromino::kSize; ++i) {
             for (int j = 0; j < Tetromino::kSize; ++j) {
                 if (!piece.cell(i, j)) continue;
@@ -77,7 +111,7 @@ void PlayView::drawPlayfield(const Playfield& field, Color wallColor, bool showB
     for (int r = 0; r < Board::kRows; ++r) {
         for (int c = 0; c < Board::kCols; ++c) {
             if (valid_ && frame[r][c] == shown_[r][c]) continue;
-            putCell(kOriginX + c * 2, kOriginY + r, frame[r][c]);
+            putCell(kOriginX + c * 2, originY_ + r, frame[r][c]);
             shown_[r][c] = frame[r][c];
         }
     }
@@ -103,12 +137,12 @@ void PlayView::drawNext(std::optional<int> shape, Color frameColor)
                 cell = blockCell(Tetromino::colorOf(*shape));
             }
             if (cell == shownNext_[r][c]) continue;
-            putCell(kPanelX + c * 2, kOriginY + r, cell);
+            putCell(kPanelX + c * 2, originY_ + r, cell);
             shownNext_[r][c] = cell;
         }
     }
     if (!nextLabelDrawn_) {
-        con_.print(kPanelX + kNextSize * 2 + 2, kOriginY + 2, "NEXT", Color::Gray);
+        con_.print(kPanelX + kNextSize * 2 + 2, originY_ + 2, "NEXT", Color::Gray);
         nextLabelDrawn_ = true;
     }
 }
@@ -119,7 +153,7 @@ void PlayView::hudLine(int y, const std::string& text, Color color)
     if (it != hudCache_.end() && it->second.first == text && it->second.second == color) return;
     hudCache_[y] = { text, color };
 
-    con_.print(kPanelX, y, text::fit(text, kPanelWidth), color);
+    con_.print(kPanelX, y + originY_ - kOriginY, text::fit(text, kPanelWidth), color);
 }
 
 void PlayView::drawHud(const HudInfo& hud)
@@ -168,7 +202,7 @@ void PlayView::animateLineClear(const std::vector<int>& rows)
     for (int row : rows) {
         for (const Cell& cell : { sweep, empty }) {
             for (int c = Board::kFirstCol; c <= Board::kLastCol; ++c) {
-                putCell(kOriginX + c * 2, kOriginY + row, cell);
+                putCell(kOriginX + c * 2, originY_ + row, cell);
                 shown_[row][c] = cell;
                 con_.flush();
                 con_.sleepMs(10);

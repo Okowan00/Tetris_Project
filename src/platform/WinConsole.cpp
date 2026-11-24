@@ -17,12 +17,53 @@ constexpr int kKeyRight = 0x4d;
 constexpr int kKeyUp = 0x48;
 constexpr int kKeyDown = 0x50;
 
+// 캐릭터까지 보이는 창 크기
+constexpr SHORT kWantedCols = 80;
+constexpr SHORT kWantedRows = 36;
+
 void setCursorVisible(HANDLE out, bool visible)
 {
     CONSOLE_CURSOR_INFO info{};
     info.dwSize = 1;
     info.bVisible = visible ? TRUE : FALSE;
     SetConsoleCursorInfo(out, &info);
+}
+
+int visibleRows(HANDLE out)
+{
+    CONSOLE_SCREEN_BUFFER_INFO info{};
+    if (!GetConsoleScreenBufferInfo(out, &info)) return 25;
+    return info.srWindow.Bottom - info.srWindow.Top + 1;
+}
+
+// 창이 낮으면 늘려 본다. 안 되는 환경이면 그대로 두고, 화면 쪽에서 rows()를 보고 맞춘다.
+void growWindow(HANDLE out)
+{
+    if (visibleRows(out) >= kWantedRows) return;
+
+    // 새 터미널(Windows Terminal): 창 크기 변경 제어 문자
+    DWORD mode = 0;
+    if (GetConsoleMode(out, &mode) && SetConsoleMode(out, mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING)) {
+        const std::string request = "\x1b[8;" + std::to_string(kWantedRows) + ";"
+                                  + std::to_string(kWantedCols) + "t";
+        DWORD written = 0;
+        WriteConsoleA(out, request.data(), static_cast<DWORD>(request.size()), &written, nullptr);
+        Sleep(150);
+        SetConsoleMode(out, mode);
+    }
+    if (visibleRows(out) >= kWantedRows) return;
+
+    // 기존 콘솔 창(conhost)
+    CONSOLE_SCREEN_BUFFER_INFO info{};
+    if (!GetConsoleScreenBufferInfo(out, &info)) return;
+    if (info.dwSize.Y < kWantedRows) {
+        const COORD size{ info.dwSize.X, kWantedRows };
+        SetConsoleScreenBufferSize(out, size);
+    }
+    SMALL_RECT window = info.srWindow;
+    window.Top = 0;
+    window.Bottom = kWantedRows - 1;
+    SetConsoleWindowInfo(out, TRUE, &window);
 }
 } // namespace
 
@@ -35,6 +76,7 @@ WinConsole::WinConsole()
     }
     // /utf-8로 빌드한 경우에만 콘솔을 UTF-8로 전환 (기본 빌드는 CP949 그대로)
     if (text::kUtf8Literals) SetConsoleOutputCP(CP_UTF8);
+    growWindow(out_);
     // 원본은 커서를 gotoxy(77,23)으로 치웠지만, 여기서는 커서를 아예 숨긴다
     setCursorVisible(out_, false);
 }
@@ -74,6 +116,20 @@ void WinConsole::clear()
     FillConsoleOutputAttribute(out_, static_cast<WORD>(Color::Gray), size, home, &n);
     SetConsoleCursorPosition(out_, home);
     setCursorVisible(out_, false);
+}
+
+int WinConsole::rows() const
+{
+    return visibleRows(out_);
+}
+
+void WinConsole::writeHalfBlock(Color top, Color bottom)
+{
+    // CP949에는 없는 글자라서 유니코드 함수로 쓴다
+    const wchar_t upperHalf = 0x2580;
+    DWORD written = 0;
+    setColor(top, bottom);
+    WriteConsoleW(out_, &upperHalf, 1, &written, nullptr);
 }
 
 std::optional<Input> WinConsole::pollKey()

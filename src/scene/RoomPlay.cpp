@@ -184,6 +184,8 @@ void RoomPlay::render(const Rules& rules)
 {
     view_.drawPlayfield(field_, room_.themeColor, rules.showBoard);
 
+    view_.drawCharacters(elapsed_);
+
     std::optional<int> next;
     if (rules.showNext) next = field_.nextShape();
     view_.drawNext(next, room_.themeColor);

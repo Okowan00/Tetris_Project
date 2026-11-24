@@ -80,10 +80,16 @@
     <ClCompile Include="src\platform\BeepAudio.cpp" />
     <ClCompile Include="src\platform\Console.cpp" />
     <ClCompile Include="src\platform\PosixConsole.cpp" />
+    <ClCompile Include="src\platform\ResourcePath.cpp" />
     <ClCompile Include="src\platform\TextUtil.cpp" />
     <ClCompile Include="src\platform\WinConsole.cpp" />
     <ClCompile Include="src\scene\PlayScene.cpp" />
     <ClCompile Include="src\scene\PlayView.cpp" />
+    <ClCompile Include="src\scene\Animation.cpp" />
+    <ClCompile Include="src\scene\AnimationFile.cpp" />
+    <ClCompile Include="src\scene\Characters.cpp" />
+    <ClCompile Include="src\scene\Sprite.cpp" />
+    <ClCompile Include="src\scene\SpriteView.cpp" />
     <ClCompile Include="src\scene\RoomPlay.cpp" />
     <ClCompile Include="src\scene\StoryScenes.cpp" />
     <ClCompile Include="src\scene\StoryView.cpp" />
@@ -108,16 +114,27 @@
     <ClInclude Include="src\platform\Console.h" />
     <ClInclude Include="src\platform\Input.h" />
     <ClInclude Include="src\platform\PosixConsole.h" />
+    <ClInclude Include="src\platform\ResourcePath.h" />
     <ClInclude Include="src\platform\TextUtil.h" />
     <ClInclude Include="src\platform\WinConsole.h" />
     <ClInclude Include="src\scene\PlayScene.h" />
     <ClInclude Include="src\scene\PlayView.h" />
+    <ClInclude Include="src\scene\Animation.h" />
+    <ClInclude Include="src\scene\AnimationFile.h" />
+    <ClInclude Include="src\scene\Characters.h" />
+    <ClInclude Include="src\scene\Sprite.h" />
+    <ClInclude Include="src\scene\SpriteView.h" />
     <ClInclude Include="src\scene\RoomPlay.h" />
     <ClInclude Include="src\scene\Scene.h" />
     <ClInclude Include="src\scene\StoryScenes.h" />
     <ClInclude Include="src\scene\StoryView.h" />
     <ClInclude Include="src\story\Castle.h" />
     <ClInclude Include="src\story\StoryScript.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="assets\sprites\prince.txt" />
+    <Text Include="assets\sprites\princess.txt" />
+    <Text Include="assets\sprites\witch.txt" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>
