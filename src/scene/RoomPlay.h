@@ -33,6 +33,7 @@ private:
     double fallMs_ = 0.0;           // 자동 낙하 누적 시간
     std::string failReason_;
 
+    Color borderColor() const;      // 평소 회색, 저주가 발동한 동안 테마색으로 깜빡임
     Rules currentRules() const;     // 기본 규칙 + 발동 중인 저주 효과
     bool handleInput(const Rules& rules);   // 포기하면 false
     void fall(const Rules& rules);
