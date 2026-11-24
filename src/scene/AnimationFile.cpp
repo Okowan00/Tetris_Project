@@ -97,9 +97,9 @@ private:
             order.push_back(index);
         }
         try {
-            std::vector<Sprite> sprites;
-            for (const FrameText& frame : frames_) sprites.emplace_back(frame.pixels);
-            return Animation(std::move(sprites), std::move(order), interval_);
+            std::vector<Animation::Frame> frames;
+            for (const FrameText& frame : frames_) frames.push_back({ frame.name, Sprite(frame.pixels) });
+            return Animation(std::move(frames), std::move(order), interval_);
         } catch (const ConfigError& e) {
             throw ConfigError(fileName_ + ": " + e.what());
         }

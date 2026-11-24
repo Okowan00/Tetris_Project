@@ -48,16 +48,16 @@ src/
   story/     Castle(방 10개 데이터), StoryScript(대사)
   scene/     Scene 7종(상태 전이), RoomPlay(플레이 루프), PlayView, StoryView
   app/       Game, main
-assets/      sprites/*.txt (캐릭터 도트 그림, 실행할 때 읽음)
+assets/      sprites/*.txt (캐릭터), sprites/doors/*.txt (방 문) 도트 그림, 실행할 때 읽음
 docs/        DESIGN.md, code-graph.html
 tools/       make_graph.py (소스 → 그래프 생성)
 ```
 
 의존 방향은 `app → scene → (curse → core), story, platform → common` 한 방향뿐이다.
 
-## 캐릭터 그림 고치기
+## 그림 고치기
 
-`assets/sprites/`의 txt 파일을 메모장으로 고치고 게임을 다시 켜면 된다. 다시 빌드하지 않아도 된다. 형식은 파일 머리말에 있다.
+`assets/sprites/`(캐릭터)와 `assets/sprites/doors/`(방 문)의 txt 파일을 메모장으로 고치고 게임을 다시 켜면 된다. 다시 빌드하지 않아도 된다. 형식은 파일 머리말에 있다.
 실행 파일만 따로 옮길 때는 `assets` 폴더도 실행 파일 옆에 같이 둔다.
 
 ## 기믹 구현 위치

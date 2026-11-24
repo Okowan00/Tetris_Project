@@ -5,6 +5,7 @@
 #include "platform/TextUtil.h"
 #include "scene/Characters.h"
 #include "scene/PlayScene.h"
+#include "scene/RoomEntryScene.h"
 #include "scene/StoryView.h"
 
 namespace {
@@ -82,7 +83,7 @@ std::unique_ptr<Scene> RoomSelectScene::run(GameContext& context)
         int n = (in.ch == '0') ? 10 : in.ch - '0';
         if (n >= 1 && n <= count) {
             context.score = 0;
-            return std::make_unique<RoomIntroScene>(n);
+            return std::make_unique<RoomEntryScene>(n);
         }
     }
 }
@@ -95,7 +96,7 @@ std::unique_ptr<Scene> PrologueScene::run(GameContext& context)
     view.typeLines(4, context.script.prologue());
     view.footer("아무 키나 누르면 성 안으로 들어갑니다");
     view.waitKey();
-    return std::make_unique<RoomIntroScene>(1);
+    return std::make_unique<RoomEntryScene>(1);
 }
 
 // ---------- 방 입장 ----------
@@ -148,7 +149,7 @@ std::unique_ptr<Scene> RoomClearScene::run(GameContext& context)
     view.waitKey();
 
     if (last) return std::make_unique<EndingScene>();
-    return std::make_unique<RoomIntroScene>(roomNumber_ + 1);
+    return std::make_unique<RoomEntryScene>(roomNumber_ + 1);
 }
 
 // ---------- 게임오버 ----------

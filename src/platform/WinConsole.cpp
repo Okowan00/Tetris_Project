@@ -132,6 +132,27 @@ void WinConsole::writeHalfBlock(Color top, Color bottom)
     WriteConsoleW(out_, &upperHalf, 1, &written, nullptr);
 }
 
+void WinConsole::drawPixels(int x, int y, int width, int rows, const std::vector<Color>& pixels)
+{
+    // 한 칸씩 쓰면 그리는 도중의 모습이 보이므로 한 번에 내보낸다
+    std::vector<CHAR_INFO> cells(static_cast<std::size_t>(width * rows));
+    for (int row = 0; row < rows; ++row) {
+        for (int col = 0; col < width; ++col) {
+            const auto upper = static_cast<std::size_t>(row * 2 * width + col);
+            const int top = static_cast<int>(pixels[upper]);
+            const int bottom = static_cast<int>(pixels[upper + static_cast<std::size_t>(width)]);
+            CHAR_INFO& cell = cells[static_cast<std::size_t>(row * width + col)];
+            cell.Char.UnicodeChar = 0x2580;
+            cell.Attributes = static_cast<WORD>(top | (bottom << 4));
+        }
+    }
+    const COORD size{ static_cast<SHORT>(width), static_cast<SHORT>(rows) };
+    const COORD origin{ 0, 0 };
+    SMALL_RECT area{ static_cast<SHORT>(x), static_cast<SHORT>(y),
+                     static_cast<SHORT>(x + width - 1), static_cast<SHORT>(y + rows - 1) };
+    WriteConsoleOutputW(out_, cells.data(), size, origin, &area);
+}
+
 std::optional<Input> WinConsole::pollKey()
 {
     if (!_kbhit()) return std::nullopt;

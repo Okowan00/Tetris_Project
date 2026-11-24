@@ -14,6 +14,7 @@ public:
     void clear() override;
     int rows() const override;
     void writeHalfBlock(Color top, Color bottom) override;
+    void drawPixels(int x, int y, int width, int rows, const std::vector<Color>& pixels) override;
     std::optional<Input> pollKey() override;
 
 private:
