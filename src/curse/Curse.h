@@ -34,7 +34,7 @@ private:
     std::string name_;
     std::string description_;
     std::unique_ptr<Trigger> trigger_;
-    std::vector<std::unique_ptr<Effect>> effects_;
+    std::vector<std::unique_ptr<Effect>> effects_;  // 실행 및 상태 문구의 등록 순서 유지
     double flashUntil_ = -1.0;   // 순간 효과 문구를 잠깐 보여 줄 시각
     double now_ = 0.0;
 };

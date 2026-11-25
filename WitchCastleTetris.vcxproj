@@ -40,7 +40,7 @@
       <WarningLevel>Level4</WarningLevel>
       <SDLCheck>true</SDLCheck>
       <ConformanceMode>true</ConformanceMode>
-      <LanguageStandard>stdcpp20</LanguageStandard>
+      <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       
@@ -55,7 +55,7 @@
       <WarningLevel>Level4</WarningLevel>
       <SDLCheck>true</SDLCheck>
       <ConformanceMode>true</ConformanceMode>
-      <LanguageStandard>stdcpp20</LanguageStandard>
+      <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <Optimization>MaxSpeed</Optimization>
@@ -85,6 +85,7 @@
     <ClCompile Include="src\scene\PlayScene.cpp" />
     <ClCompile Include="src\scene\PlayView.cpp" />
     <ClCompile Include="src\scene\RoomPlay.cpp" />
+    <ClCompile Include="src\scene\RoomProgress.cpp" />
     <ClCompile Include="src\scene\StoryScenes.cpp" />
     <ClCompile Include="src\scene\StoryView.cpp" />
     <ClCompile Include="src\story\Castle.cpp" />
@@ -113,6 +114,7 @@
     <ClInclude Include="src\scene\PlayScene.h" />
     <ClInclude Include="src\scene\PlayView.h" />
     <ClInclude Include="src\scene\RoomPlay.h" />
+    <ClInclude Include="src\scene\RoomProgress.h" />
     <ClInclude Include="src\scene\Scene.h" />
     <ClInclude Include="src\scene\StoryScenes.h" />
     <ClInclude Include="src\scene\StoryView.h" />
