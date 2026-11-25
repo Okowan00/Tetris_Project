@@ -35,8 +35,16 @@ RoomPlay::Outcome RoomPlay::run()
     view_.invalidate();
     console_.drainKeys();
 
+    // 방을 플레이하는 동안만 배경음. 포기·예외로 빠져나가도 꺼진다.
+    struct MusicGuard {
+        Audio& audio;
+        ~MusicGuard() { audio.setMusic(false); }
+    } music{ audio_ };
+    audio_.setMusic(true);
+
     auto fail = [this](const std::string& reason) {
         failReason_ = reason;
+        audio_.setMusic(false);
         audio_.play(Sound::GameOver);
         render(currentRules());
         console_.sleepMs(kFailPauseMs);
@@ -82,6 +90,7 @@ RoomPlay::Outcome RoomPlay::run()
 
     // 봉인 해제
     render(currentRules());
+    audio_.setMusic(false);
     audio_.play(Sound::RoomClear);
     view_.drawStatus("봉인문이 열린다!", Color::Yellow);
     console_.sleepMs(kClearPauseMs);

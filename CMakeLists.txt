@@ -13,3 +13,7 @@ if(MSVC)
 else()
     target_compile_options(WitchCastleTetris PRIVATE -Wall -Wextra -Wpedantic)
 endif()
+
+if(WIN32)
+    target_link_libraries(WitchCastleTetris PRIVATE winmm)   # BeepAudio의 PlaySound
+endif()
