@@ -1,4 +1,5 @@
 ﻿#include "scene/StoryView.h"
+#include <chrono>
 #include "platform/TextUtil.h"
 
 namespace {
@@ -8,6 +9,7 @@ constexpr int kFrameRight = 76;
 constexpr int kFrameTop = 1;
 constexpr int kFrameBottom = 22;
 constexpr int kTypeDelayMs = 18;
+constexpr int kAnimationTickMs = 15;
 } // namespace
 
 StoryView::StoryView(Console& console)
@@ -80,4 +82,16 @@ void StoryView::footer(const std::string& text)
 Input StoryView::waitKey()
 {
     return console_.waitKey();
+}
+
+Input StoryView::waitKey(std::vector<SpriteView>& characters)
+{
+    using Clock = std::chrono::steady_clock;
+    const auto start = Clock::now();
+    while (true) {
+        if (const auto in = console_.pollKey()) return *in;
+        const double seconds = std::chrono::duration<double>(Clock::now() - start).count();
+        for (SpriteView& character : characters) character.draw(seconds);
+        console_.sleepMs(kAnimationTickMs);
+    }
 }

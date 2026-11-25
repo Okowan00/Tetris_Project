@@ -28,11 +28,18 @@ if(BUILD_TESTING)
         src/curse/Trigger.cpp
         src/platform/Console.cpp
         src/platform/PosixConsole.cpp
+        src/platform/ResourcePath.cpp
         src/platform/TextUtil.cpp
         src/platform/WinConsole.cpp
+        src/scene/Animation.cpp
+        src/scene/AnimationFile.cpp
+        src/scene/Characters.cpp
+        src/scene/CurseBorder.cpp
         src/scene/PlayView.cpp
         src/scene/RoomPlay.cpp
         src/scene/RoomProgress.cpp
+        src/scene/Sprite.cpp
+        src/scene/SpriteView.cpp
     )
     target_include_directories(WitchCastleTetrisRegression PRIVATE src)
     add_test(NAME WitchCastleTetrisRegression COMMAND WitchCastleTetrisRegression)

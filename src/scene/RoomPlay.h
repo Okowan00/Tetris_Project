@@ -6,6 +6,7 @@
 #include "curse/Curse.h"
 #include "platform/Audio.h"
 #include "platform/Console.h"
+#include "scene/CurseBorder.h"
 #include "scene/PlayView.h"
 #include "scene/RoomProgress.h"
 #include "story/Castle.h"
@@ -28,6 +29,7 @@ private:
     RoomProgress progress_;
     Playfield field_;
     std::unique_ptr<Curse> curse_;
+    CurseBorder border_;
     PlayView view_;
     double elapsed_ = 0.0;          // 이 방에 들어온 뒤 흐른 시간 (일시정지 제외)
     double fallMs_ = 0.0;           // 자동 낙하 누적 시간

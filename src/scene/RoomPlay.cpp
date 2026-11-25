@@ -18,6 +18,7 @@ RoomPlay::RoomPlay(Console& console, Audio& audio, const RoomData& room, unsigne
       progress_(score, room.number, room.targetLines),
       field_(seed, room.stickRate),
       curse_(CurseBook::create(room.number)),
+      border_(room.themeColor),
       view_(console)
 {
 }
@@ -179,11 +180,14 @@ bool RoomPlay::confirmQuit()
 
 void RoomPlay::render(const Rules& rules)
 {
-    view_.drawPlayfield(field_, room_.themeColor, rules.showBoard);
+    const Color border = border_.colorAt(*curse_, elapsed_);
+    view_.drawPlayfield(field_, border, rules.showBoard);
+
+    view_.drawCharacters(elapsed_);
 
     std::optional<int> next;
     if (rules.showNext) next = field_.nextShape();
-    view_.drawNext(next, room_.themeColor);
+    view_.drawNext(next, border);
 
     HudInfo hud;
     hud.roomNumber = room_.number;

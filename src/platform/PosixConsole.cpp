@@ -5,6 +5,7 @@
 #include <csignal>
 #include <cstdio>
 #include <cstdlib>
+#include <sys/ioctl.h>
 #include <termios.h>
 #include <unistd.h>
 
@@ -103,6 +104,19 @@ void PosixConsole::clear()
 {
     buffer_ += "\x1b[0m\x1b[2J\x1b[H\x1b[?25l";
     flush();
+}
+
+int PosixConsole::rows() const
+{
+    winsize size{};
+    if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &size) != 0 || size.ws_row == 0) return 25;
+    return size.ws_row;
+}
+
+void PosixConsole::writeHalfBlock(Color top, Color bottom)
+{
+    setColor(top, bottom);
+    write("\xE2\x96\x80");   // U+2580 위쪽 절반 블록
 }
 
 void PosixConsole::flush()
