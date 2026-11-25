@@ -51,6 +51,9 @@
     <ClCompile Include="src\platform\TextUtil.cpp">
       <Filter></Filter>
     </ClCompile>
+    <ClCompile Include="src\platform\ResourcePath.cpp">
+      <Filter></Filter>
+    </ClCompile>
     <ClCompile Include="src\platform\WinConsole.cpp">
       <Filter></Filter>
     </ClCompile>
@@ -60,7 +63,37 @@
     <ClCompile Include="src\scene\PlayView.cpp">
       <Filter></Filter>
     </ClCompile>
+    <ClCompile Include="src\scene\Animation.cpp">
+      <Filter></Filter>
+    </ClCompile>
+    <ClCompile Include="src\scene\AnimationFile.cpp">
+      <Filter></Filter>
+    </ClCompile>
+    <ClCompile Include="src\scene\Characters.cpp">
+      <Filter></Filter>
+    </ClCompile>
+    <ClCompile Include="src\scene\DoorArt.cpp">
+      <Filter></Filter>
+    </ClCompile>
+    <ClCompile Include="src\scene\PixelCanvas.cpp">
+      <Filter></Filter>
+    </ClCompile>
+    <ClCompile Include="src\scene\RoomEntryScene.cpp">
+      <Filter></Filter>
+    </ClCompile>
+    <ClCompile Include="src\scene\Sprite.cpp">
+      <Filter></Filter>
+    </ClCompile>
+    <ClCompile Include="src\scene\SpriteView.cpp">
+      <Filter></Filter>
+    </ClCompile>
+    <ClCompile Include="src\scene\CurseBorder.cpp">
+      <Filter></Filter>
+    </ClCompile>
     <ClCompile Include="src\scene\RoomPlay.cpp">
+      <Filter></Filter>
+    </ClCompile>
+    <ClCompile Include="src\scene\RoomProgress.cpp">
       <Filter></Filter>
     </ClCompile>
     <ClCompile Include="src\scene\StoryScenes.cpp">
@@ -131,6 +164,9 @@
     <ClInclude Include="src\platform\TextUtil.h">
       <Filter></Filter>
     </ClInclude>
+    <ClInclude Include="src\platform\ResourcePath.h">
+      <Filter></Filter>
+    </ClInclude>
     <ClInclude Include="src\platform\WinConsole.h">
       <Filter></Filter>
     </ClInclude>
@@ -140,7 +176,37 @@
     <ClInclude Include="src\scene\PlayView.h">
       <Filter></Filter>
     </ClInclude>
+    <ClInclude Include="src\scene\Animation.h">
+      <Filter></Filter>
+    </ClInclude>
+    <ClInclude Include="src\scene\AnimationFile.h">
+      <Filter></Filter>
+    </ClInclude>
+    <ClInclude Include="src\scene\Characters.h">
+      <Filter></Filter>
+    </ClInclude>
+    <ClInclude Include="src\scene\DoorArt.h">
+      <Filter></Filter>
+    </ClInclude>
+    <ClInclude Include="src\scene\PixelCanvas.h">
+      <Filter></Filter>
+    </ClInclude>
+    <ClInclude Include="src\scene\RoomEntryScene.h">
+      <Filter></Filter>
+    </ClInclude>
+    <ClInclude Include="src\scene\Sprite.h">
+      <Filter></Filter>
+    </ClInclude>
+    <ClInclude Include="src\scene\SpriteView.h">
+      <Filter></Filter>
+    </ClInclude>
+    <ClInclude Include="src\scene\CurseBorder.h">
+      <Filter></Filter>
+    </ClInclude>
     <ClInclude Include="src\scene\RoomPlay.h">
+      <Filter></Filter>
+    </ClInclude>
+    <ClInclude Include="src\scene\RoomProgress.h">
       <Filter></Filter>
     </ClInclude>
     <ClInclude Include="src\scene\Scene.h">

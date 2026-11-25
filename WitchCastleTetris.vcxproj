@@ -40,7 +40,7 @@
       <WarningLevel>Level4</WarningLevel>
       <SDLCheck>true</SDLCheck>
       <ConformanceMode>true</ConformanceMode>
-      <LanguageStandard>stdcpp20</LanguageStandard>
+      <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       
@@ -55,7 +55,7 @@
       <WarningLevel>Level4</WarningLevel>
       <SDLCheck>true</SDLCheck>
       <ConformanceMode>true</ConformanceMode>
-      <LanguageStandard>stdcpp20</LanguageStandard>
+      <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <Optimization>MaxSpeed</Optimization>
@@ -80,11 +80,22 @@
     <ClCompile Include="src\platform\BeepAudio.cpp" />
     <ClCompile Include="src\platform\Console.cpp" />
     <ClCompile Include="src\platform\PosixConsole.cpp" />
+    <ClCompile Include="src\platform\ResourcePath.cpp" />
     <ClCompile Include="src\platform\TextUtil.cpp" />
     <ClCompile Include="src\platform\WinConsole.cpp" />
     <ClCompile Include="src\scene\PlayScene.cpp" />
     <ClCompile Include="src\scene\PlayView.cpp" />
+    <ClCompile Include="src\scene\Animation.cpp" />
+    <ClCompile Include="src\scene\AnimationFile.cpp" />
+    <ClCompile Include="src\scene\Characters.cpp" />
+    <ClCompile Include="src\scene\DoorArt.cpp" />
+    <ClCompile Include="src\scene\PixelCanvas.cpp" />
+    <ClCompile Include="src\scene\RoomEntryScene.cpp" />
+    <ClCompile Include="src\scene\Sprite.cpp" />
+    <ClCompile Include="src\scene\SpriteView.cpp" />
+    <ClCompile Include="src\scene\CurseBorder.cpp" />
     <ClCompile Include="src\scene\RoomPlay.cpp" />
+    <ClCompile Include="src\scene\RoomProgress.cpp" />
     <ClCompile Include="src\scene\StoryScenes.cpp" />
     <ClCompile Include="src\scene\StoryView.cpp" />
     <ClCompile Include="src\story\Castle.cpp" />
@@ -108,16 +119,43 @@
     <ClInclude Include="src\platform\Console.h" />
     <ClInclude Include="src\platform\Input.h" />
     <ClInclude Include="src\platform\PosixConsole.h" />
+    <ClInclude Include="src\platform\ResourcePath.h" />
     <ClInclude Include="src\platform\TextUtil.h" />
     <ClInclude Include="src\platform\WinConsole.h" />
     <ClInclude Include="src\scene\PlayScene.h" />
     <ClInclude Include="src\scene\PlayView.h" />
+    <ClInclude Include="src\scene\Animation.h" />
+    <ClInclude Include="src\scene\AnimationFile.h" />
+    <ClInclude Include="src\scene\Characters.h" />
+    <ClInclude Include="src\scene\DoorArt.h" />
+    <ClInclude Include="src\scene\PixelCanvas.h" />
+    <ClInclude Include="src\scene\RoomEntryScene.h" />
+    <ClInclude Include="src\scene\Sprite.h" />
+    <ClInclude Include="src\scene\SpriteView.h" />
+    <ClInclude Include="src\scene\CurseBorder.h" />
     <ClInclude Include="src\scene\RoomPlay.h" />
+    <ClInclude Include="src\scene\RoomProgress.h" />
     <ClInclude Include="src\scene\Scene.h" />
     <ClInclude Include="src\scene\StoryScenes.h" />
     <ClInclude Include="src\scene\StoryView.h" />
     <ClInclude Include="src\story\Castle.h" />
     <ClInclude Include="src\story\StoryScript.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="assets\sprites\prince.txt" />
+    <Text Include="assets\sprites\princess.txt" />
+    <Text Include="assets\sprites\witch.txt" />
+    <Text Include="assets\sprites\doors\path.txt" />
+    <Text Include="assets\sprites\doors\room01.txt" />
+    <Text Include="assets\sprites\doors\room02.txt" />
+    <Text Include="assets\sprites\doors\room03.txt" />
+    <Text Include="assets\sprites\doors\room04.txt" />
+    <Text Include="assets\sprites\doors\room05.txt" />
+    <Text Include="assets\sprites\doors\room06.txt" />
+    <Text Include="assets\sprites\doors\room07.txt" />
+    <Text Include="assets\sprites\doors\room08.txt" />
+    <Text Include="assets\sprites\doors\room09.txt" />
+    <Text Include="assets\sprites\doors\room10.txt" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

@@ -24,6 +24,17 @@ Input Console::waitKey()
     }
 }
 
+void Console::drawPixels(int x, int y, int width, int rows, const std::vector<Color>& pixels)
+{
+    for (int row = 0; row < rows; ++row) {
+        moveTo(x, y + row);
+        for (int col = 0; col < width; ++col) {
+            const auto upper = static_cast<std::size_t>(row * 2 * width + col);
+            writeHalfBlock(pixels[upper], pixels[upper + static_cast<std::size_t>(width)]);
+        }
+    }
+}
+
 void Console::drainKeys()
 {
     while (pollKey()) {}
