@@ -34,6 +34,7 @@ if(BUILD_TESTING)
         src/scene/Animation.cpp
         src/scene/AnimationFile.cpp
         src/scene/Characters.cpp
+        src/scene/CurseBorder.cpp
         src/scene/PlayView.cpp
         src/scene/RoomPlay.cpp
         src/scene/RoomProgress.cpp

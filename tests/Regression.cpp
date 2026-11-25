@@ -8,7 +8,10 @@
 #include <vector>
 #include "core/Playfield.h"
 #include "core/Rules.h"
+#include "common/GameError.h"
 #include "curse/CurseBook.h"
+#include "scene/Animation.h"
+#include "scene/CurseBorder.h"
 #include "scene/RoomPlay.h"
 #include "scene/RoomProgress.h"
 
@@ -249,6 +252,63 @@ void testPieceGeneration()
     }
 }
 
+void testCurseBorder()
+{
+    const CurseBorder border(Color::SkyBlue);
+    Playfield field(42, 99);
+
+    const auto timed = CurseBook::create(1);
+    check(border.colorAt(*timed, 0.0) == Color::DarkGray, "Border is gray before the curse");
+    double now = 0.0;
+    while (!timed->isAlert() && now < 120.0) timed->update(now += 1.0, field);
+    check(timed->isAlert(), "Timed curse starts");
+    check(border.colorAt(*timed, 10.0) == Color::SkyBlue &&
+              border.colorAt(*timed, 10.2) == Color::SkyBlue, "Border is lit first");
+    check(border.colorAt(*timed, 10.25) == Color::DarkGray &&
+              border.colorAt(*timed, 10.4) == Color::DarkGray, "Border blinks off");
+    check(border.colorAt(*timed, 10.5) == Color::SkyBlue, "Border blink repeats");
+    while (timed->isAlert() && now < 240.0) timed->update(now += 1.0, field);
+    check(!timed->isAlert() && border.colorAt(*timed, 10.0) == Color::DarkGray,
+          "Border is gray after the curse");
+
+    const auto passive = CurseBook::create(7);
+    check(passive->isActive() && !passive->isAlert(), "Giant curse is passive");
+    check(border.colorAt(*passive, 10.0) == Color::SkyBlue &&
+              border.colorAt(*passive, 10.25) == Color::SkyBlue, "Passive border does not blink");
+}
+
+template <typename Action>
+void expectConfigError(Action action, const char* message)
+{
+    try {
+        action();
+    } catch (const ConfigError&) {
+        return;
+    }
+    throw std::runtime_error(message);
+}
+
+void testAnimation()
+{
+    const std::vector<Animation::Frame> frames{ { "a", Sprite({ "0." }) }, { "b", Sprite({ ".f" }) } };
+    const Animation animation(frames, { 0, 1, 1 }, 0.5);
+    const Sprite* a = &animation.frame("a");
+    const Sprite* b = &animation.frame("b");
+    check(a != b && a->isOpaque(0, 0) && !a->isOpaque(1, 0), "Sprite transparency");
+    check(&animation.frameAt(-1.0) == a && &animation.frameAt(0.0) == a &&
+              &animation.frameAt(0.49) == a, "First frame");
+    check(&animation.frameAt(0.5) == b && &animation.frameAt(1.0) == b, "Frame order");
+    check(&animation.frameAt(1.5) == a, "Animation repeats");
+
+    expectConfigError([&] { animation.frame("missing"); }, "Unknown frame name");
+    expectConfigError([] { Animation({}, {}, 0.5); }, "Empty animation");
+    expectConfigError([&] { Animation(frames, { 2 }, 0.5); }, "Invalid frame order");
+    expectConfigError([&] { Animation(frames, { 0 }, 0.0); }, "Invalid frame interval");
+    expectConfigError([] {
+        Animation({ { "a", Sprite({ "0" }) }, { "b", Sprite({ "00" }) } }, { 0 }, 0.5);
+    }, "Mismatched frame sizes");
+}
+
 class ScriptedConsole final : public Console {
 public:
     void moveTo(int x, int y) override
@@ -316,6 +376,8 @@ int main()
         testLineClear();
         testCurses();
         testPieceGeneration();
+        testCurseBorder();
+        testAnimation();
         testRoomPlay();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

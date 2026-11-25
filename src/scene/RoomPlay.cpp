@@ -1,13 +1,11 @@
 ﻿#include "scene/RoomPlay.h"
 #include <chrono>
-#include <cmath>
 #include <optional>
 #include "curse/CurseBook.h"
 
 namespace {
 constexpr int kTickMs = 15;                  // 원본 main 루프의 Sleep(15)
 constexpr double kMaxFrameSeconds = 0.25;    // 창 이동 등으로 멈췄다 돌아와도 시간이 튀지 않게
-constexpr double kBorderBlinkSeconds = 0.25;
 constexpr int kClearPauseMs = 900;
 constexpr int kFailPauseMs = 700;
 using Clock = std::chrono::steady_clock;
@@ -20,6 +18,7 @@ RoomPlay::RoomPlay(Console& console, Audio& audio, const RoomData& room, unsigne
       progress_(score, room.number, room.targetLines),
       field_(seed, room.stickRate),
       curse_(CurseBook::create(room.number)),
+      border_(room.themeColor),
       view_(console)
 {
 }
@@ -29,15 +28,6 @@ Rules RoomPlay::currentRules() const
     Rules rules;
     curse_->applyTo(rules);
     return rules;
-}
-
-Color RoomPlay::borderColor() const
-{
-    if (curse_->isAlert()) {
-        const bool lit = std::fmod(elapsed_, kBorderBlinkSeconds * 2.0) < kBorderBlinkSeconds;
-        return lit ? room_.themeColor : Color::DarkGray;
-    }
-    return curse_->isActive() ? room_.themeColor : Color::DarkGray;
 }
 
 RoomPlay::Outcome RoomPlay::run()
@@ -190,7 +180,7 @@ bool RoomPlay::confirmQuit()
 
 void RoomPlay::render(const Rules& rules)
 {
-    const Color border = borderColor();
+    const Color border = border_.colorAt(*curse_, elapsed_);
     view_.drawPlayfield(field_, border, rules.showBoard);
 
     view_.drawCharacters(elapsed_);

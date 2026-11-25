@@ -87,6 +87,9 @@
     <ClCompile Include="src\scene\SpriteView.cpp">
       <Filter></Filter>
     </ClCompile>
+    <ClCompile Include="src\scene\CurseBorder.cpp">
+      <Filter></Filter>
+    </ClCompile>
     <ClCompile Include="src\scene\RoomPlay.cpp">
       <Filter></Filter>
     </ClCompile>
@@ -195,6 +198,9 @@
       <Filter></Filter>
     </ClInclude>
     <ClInclude Include="src\scene\SpriteView.h">
+      <Filter></Filter>
+    </ClInclude>
+    <ClInclude Include="src\scene\CurseBorder.h">
       <Filter></Filter>
     </ClInclude>
     <ClInclude Include="src\scene\RoomPlay.h">

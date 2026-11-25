@@ -93,6 +93,7 @@
     <ClCompile Include="src\scene\RoomEntryScene.cpp" />
     <ClCompile Include="src\scene\Sprite.cpp" />
     <ClCompile Include="src\scene\SpriteView.cpp" />
+    <ClCompile Include="src\scene\CurseBorder.cpp" />
     <ClCompile Include="src\scene\RoomPlay.cpp" />
     <ClCompile Include="src\scene\RoomProgress.cpp" />
     <ClCompile Include="src\scene\StoryScenes.cpp" />
@@ -131,6 +132,7 @@
     <ClInclude Include="src\scene\RoomEntryScene.h" />
     <ClInclude Include="src\scene\Sprite.h" />
     <ClInclude Include="src\scene\SpriteView.h" />
+    <ClInclude Include="src\scene\CurseBorder.h" />
     <ClInclude Include="src\scene\RoomPlay.h" />
     <ClInclude Include="src\scene\RoomProgress.h" />
     <ClInclude Include="src\scene\Scene.h" />
