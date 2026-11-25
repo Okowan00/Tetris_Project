@@ -13,7 +13,7 @@
 ## 빌드
 
 ### Windows (Visual Studio 2022)
-`WitchCastleTetris.sln`을 열고 Ctrl + F5. (C++20, `src` 포함 경로 설정이 이미 되어 있음)
+`WitchCastleTetris.sln`을 열고 Ctrl + F5. (C++17, `src` 포함 경로 설정이 이미 되어 있음)
 
 CMake로 열어도 된다: Visual Studio → 폴더 열기 → 이 폴더 선택.
 

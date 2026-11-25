@@ -17,7 +17,7 @@ RoomPlay::RoomPlay(Console& console, Audio& audio, const RoomData& room, unsigne
     : console_(console),
       audio_(audio),
       room_(room),
-      score_(score),
+      progress_(score, room.number, room.targetLines),
       field_(seed, room.stickRate),
       curse_(CurseBook::create(room.number)),
       view_(console)
@@ -66,7 +66,7 @@ RoomPlay::Outcome RoomPlay::run()
         // 1. 키 입력
         if (!handleInput(currentRules())) return Outcome::Quit;
         if (field_.isToppedOut()) return fail("블록이 천장까지 쌓였다.");
-        if (lines_ >= room_.targetLines) break;
+        if (progress_.isCleared()) break;
 
         // 2. 저주
         if (curse_->update(elapsed_, field_)) audio_.play(Sound::CurseStart);
@@ -84,7 +84,7 @@ RoomPlay::Outcome RoomPlay::run()
             fall(rules);
         }
         if (field_.isToppedOut()) return fail("블록이 천장까지 쌓였다.");
-        if (lines_ >= room_.targetLines) break;
+        if (progress_.isCleared()) break;
 
         // 4. 그리기
         render(rules);
@@ -160,10 +160,7 @@ void RoomPlay::lockPiece(const Rules& rules)
             view_.animateLineClear(result.fullRows);
         }
         field_.clearRows(result.fullRows);
-        // 원본 점수 공식 100 + level * 10 (+ rand() % 10은 뺐다)
-        const int cleared = static_cast<int>(result.fullRows.size());
-        score_ += cleared * (100 + (room_.number - 1) * 10);
-        lines_ += cleared;
+        progress_.recordClearedLines(static_cast<int>(result.fullRows.size()));
     }
 
     if (curse_->onLock(field_)) audio_.play(Sound::CurseStart);
@@ -209,9 +206,9 @@ void RoomPlay::render(const Rules& rules)
     hud.curseDescription = curse_->description();
     hud.curseStatus = curse_->status();
     hud.curseActive = curse_->isAlert();
-    hud.lines = lines_;
-    hud.targetLines = room_.targetLines;
-    hud.score = score_;
+    hud.lines = progress_.lines();
+    hud.targetLines = progress_.targetLines();
+    hud.score = progress_.score();
     if (rules.timeLimit) {
         hud.seconds = *rules.timeLimit - elapsed_;
         hud.countdown = true;

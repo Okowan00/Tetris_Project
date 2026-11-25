@@ -1,7 +1,6 @@
 ﻿#include "curse/Curse.h"
 #include <utility>
 #include "common/GameError.h"
-#include "core/Rules.h"
 
 namespace {
 constexpr double kFlashSeconds = 1.2;   // 순간 효과(돌풍, 오염, 침식) 문구 표시 시간
@@ -23,7 +22,11 @@ Curse::Curse(std::string name, std::string description,
 
 void Curse::fire(Playfield& field)
 {
-    for (auto& effect : effects_) effect->trigger(field);
+    for (const auto& effect : effects_) {
+        if (auto* instant = dynamic_cast<InstantEffect*>(effect.get())) {
+            instant->trigger(field);
+        }
+    }
     flashUntil_ = now_ + kFlashSeconds;
 }
 
@@ -45,7 +48,11 @@ bool Curse::onLock(Playfield& field)
 void Curse::applyTo(Rules& rules) const
 {
     if (!trigger_->isActive()) return;
-    for (const auto& effect : effects_) effect->modify(rules);
+    for (const auto& effect : effects_) {
+        if (const auto* rule = dynamic_cast<const RuleEffect*>(effect.get())) {
+            rule->modify(rules);
+        }
+    }
 }
 
 bool Curse::isActive() const
