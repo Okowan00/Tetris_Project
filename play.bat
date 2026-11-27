@@ -1,5 +1,6 @@
 @echo off
 rem Build what changed (Release x64), then run the game.
+rem   play.bat --mute   -> run without sound
 setlocal
 cd /d "%~dp0"
 
@@ -22,5 +23,5 @@ if errorlevel 1 (
 )
 
 if "%~1"=="--build-only" exit /b 0
-"x64\Release\WitchCastleTetris.exe"
+"x64\Release\WitchCastleTetris.exe" %*
 if errorlevel 1 pause

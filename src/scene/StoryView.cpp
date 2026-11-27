@@ -1,5 +1,6 @@
 ﻿#include "scene/StoryView.h"
 #include <chrono>
+#include <string>
 #include "platform/TextUtil.h"
 
 namespace {
@@ -10,7 +11,47 @@ constexpr int kFrameTop = 1;
 constexpr int kFrameBottom = 22;
 constexpr int kTypeDelayMs = 18;
 constexpr int kAnimationTickMs = 15;
+constexpr int kBannerPadding = 6;
+
+// "얼음의 방" → "얼 음 의  방"
+std::string spaced(const std::string& s)
+{
+    std::string result;
+    for (std::size_t i = 0; i < s.size();) {
+        const auto bytes = static_cast<std::size_t>(text::charAt(s, i).bytes);
+        if (!result.empty()) result += ' ';
+        result += s.substr(i, bytes);
+        i += bytes;
+    }
+    return result;
+}
+
+Color bannerTextColor(Color background)
+{
+    switch (background) {
+    case Color::DarkBlue:
+    case Color::DarkViolet:
+    case Color::Violet:
+        return Color::White;
+    default:
+        return Color::Black;
+    }
+}
 } // namespace
+
+void StoryView::banner(const RoomData& room)
+{
+    const std::string name = "제 " + std::to_string(room.number) + " 방     " + spaced(room.title);
+    const std::string pad(kBannerPadding, ' ');
+    const std::string line = pad + name + pad;
+    const std::string blank(static_cast<std::size_t>(text::displayWidth(line)), ' ');
+    const int x = centerX(line);
+    const Color color = bannerTextColor(room.themeColor);
+    for (int y = 0; y < kBannerRows; ++y) {
+        console_.print(x, y, y == kBannerRows / 2 ? line : blank, color, room.themeColor);
+    }
+    console_.setColor(Color::Gray, Color::Black);
+}
 
 StoryView::StoryView(Console& console)
     : console_(console)

@@ -89,6 +89,7 @@
     <ClCompile Include="src\scene\AnimationFile.cpp" />
     <ClCompile Include="src\scene\Characters.cpp" />
     <ClCompile Include="src\scene\DoorArt.cpp" />
+    <ClCompile Include="src\scene\FinalAttackScene.cpp" />
     <ClCompile Include="src\scene\PixelCanvas.cpp" />
     <ClCompile Include="src\scene\RoomEntryScene.cpp" />
     <ClCompile Include="src\scene\Sprite.cpp" />
@@ -128,6 +129,7 @@
     <ClInclude Include="src\scene\AnimationFile.h" />
     <ClInclude Include="src\scene\Characters.h" />
     <ClInclude Include="src\scene\DoorArt.h" />
+    <ClInclude Include="src\scene\FinalAttackScene.h" />
     <ClInclude Include="src\scene\PixelCanvas.h" />
     <ClInclude Include="src\scene\RoomEntryScene.h" />
     <ClInclude Include="src\scene\Sprite.h" />
@@ -156,6 +158,15 @@
     <Text Include="assets\sprites\doors\room08.txt" />
     <Text Include="assets\sprites\doors\room09.txt" />
     <Text Include="assets\sprites\doors\room10.txt" />
+    <Text Include="assets\sprites\attacks\room01.txt" />
+    <Text Include="assets\sprites\attacks\room02.txt" />
+    <Text Include="assets\sprites\attacks\room03.txt" />
+    <Text Include="assets\sprites\attacks\room04.txt" />
+    <Text Include="assets\sprites\attacks\room05.txt" />
+    <Text Include="assets\sprites\attacks\room06.txt" />
+    <Text Include="assets\sprites\attacks\room07.txt" />
+    <Text Include="assets\sprites\attacks\room08.txt" />
+    <Text Include="assets\sprites\attacks\room09.txt" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

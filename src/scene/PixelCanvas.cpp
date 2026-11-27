@@ -12,9 +12,9 @@ PixelCanvas::PixelCanvas(Console& console, int x, int y, int width, int rows)
 {
 }
 
-void PixelCanvas::clear()
+void PixelCanvas::clear(Color color)
 {
-    std::fill(pixels_.begin(), pixels_.end(), Color::Black);
+    std::fill(pixels_.begin(), pixels_.end(), color);
 }
 
 void PixelCanvas::draw(const Sprite& sprite, int x, int y)

@@ -10,6 +10,8 @@ std::unique_ptr<Scene> PlayScene::run(GameContext& context)
     RoomPlay play(context.console, context.audio, room, context.seeds(), context.score);
     switch (play.run()) {
     case RoomPlay::Outcome::Cleared:
+        if (roomNumber_ <= kPowerRooms && play.elapsed() <= kPowerSeconds)
+            context.powers[static_cast<std::size_t>(roomNumber_ - 1)] = true;
         return std::make_unique<RoomClearScene>(roomNumber_);
     case RoomPlay::Outcome::Failed:
         context.score = scoreAtEntry;   // 다시 도전하면 이 방에서 얻은 점수는 취소
