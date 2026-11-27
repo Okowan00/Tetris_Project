@@ -1,4 +1,5 @@
 ﻿#include "scene/PlayScene.h"
+#include "scene/RoomFailScene.h"
 #include "scene/RoomPlay.h"
 #include "scene/StoryScenes.h"
 
@@ -13,7 +14,7 @@ std::unique_ptr<Scene> PlayScene::run(GameContext& context)
         return std::make_unique<RoomClearScene>(roomNumber_);
     case RoomPlay::Outcome::Failed:
         context.score = scoreAtEntry;   // 다시 도전하면 이 방에서 얻은 점수는 취소
-        return std::make_unique<GameOverScene>(roomNumber_, play.failReason());
+        return std::make_unique<RoomFailScene>(roomNumber_, play.failReason());
     case RoomPlay::Outcome::Quit:
         break;
     }

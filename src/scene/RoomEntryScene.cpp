@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <chrono>
 #include <string>
-#include "platform/TextUtil.h"
+#include "scene/Banner.h"
 #include "scene/Characters.h"
 #include "scene/DoorArt.h"
 #include "scene/PixelCanvas.h"
@@ -13,9 +13,7 @@ namespace {
 constexpr int kCanvasX = 4;
 constexpr int kCanvasWidth = 72;
 constexpr int kMaxRows = 32;
-constexpr int kBannerRows = 3;             // 방 이름 띠
-constexpr int kBannerPadding = 6;
-constexpr int kHeaderRows = kBannerRows + 1;
+constexpr int kHeaderRows = banner::kRows + 1;   // 방 이름 띠 + 빈 줄
 constexpr int kTickMs = 15;
 
 // 장면 시간표 (초)
@@ -74,45 +72,6 @@ private:
     }
 };
 
-// "얼음의 방" → "얼 음 의  방"
-std::string spaced(const std::string& s)
-{
-    std::string result;
-    for (std::size_t i = 0; i < s.size();) {
-        const auto bytes = static_cast<std::size_t>(text::charAt(s, i).bytes);
-        if (!result.empty()) result += ' ';
-        result += s.substr(i, bytes);
-        i += bytes;
-    }
-    return result;
-}
-
-Color bannerTextColor(Color background)
-{
-    switch (background) {
-    case Color::DarkBlue:
-    case Color::DarkViolet:
-    case Color::Violet:
-        return Color::White;
-    default:
-        return Color::Black;
-    }
-}
-
-// 화면 맨 위에 테마색 띠를 깔고 방 이름을 크게 띄워 쓴다
-void drawBanner(Console& console, const RoomData& room)
-{
-    const std::string name = "제 " + std::to_string(room.number) + " 방     " + spaced(room.title);
-    const std::string pad(kBannerPadding, ' ');
-    const std::string line = pad + name + pad;
-    const std::string blank(static_cast<std::size_t>(text::displayWidth(line)), ' ');
-    const int x = StoryView::centerX(line);
-    const Color color = bannerTextColor(room.themeColor);
-    for (int y = 0; y < kBannerRows; ++y) {
-        console.print(x, y, y == kBannerRows / 2 ? line : blank, color, room.themeColor);
-    }
-    console.setColor(Color::Gray, Color::Black);
-}
 } // namespace
 
 std::unique_ptr<Scene> RoomEntryScene::run(GameContext& context)
@@ -129,7 +88,7 @@ std::unique_ptr<Scene> RoomEntryScene::run(GameContext& context)
 
     const int rows = std::min(console.rows() - kHeaderRows, kMaxRows);
     PixelCanvas canvas(console, kCanvasX, kHeaderRows, kCanvasWidth, rows);
-    drawBanner(console, room);
+    banner::draw(console, 0, banner::roomTitle(room.number, room.title), room.themeColor);
 
     const int doorX = (canvas.width() - door.width()) / 2;
     const int pathX = (canvas.width() - door.path().width()) / 2;

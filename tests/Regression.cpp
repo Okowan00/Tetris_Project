@@ -350,6 +350,32 @@ private:
     bool draining_ = true;
 };
 
+void testSpriteEffects()
+{
+    // 2x3 그림: 위에서부터 "c.", "e9", "4f"
+    const Sprite sprite({ "c.", "e9", "4f" });
+
+    const Sprite rotated = sprite.rotatedCounterClockwise();
+    check(rotated.width() == 3 && rotated.height() == 2, "Rotation swaps width and height");
+    check(!rotated.isOpaque(0, 0) && rotated.colorAt(1, 0) == Color::Blue &&
+              rotated.colorAt(2, 0) == Color::White, "Rotated top row is the old right column");
+    check(rotated.colorAt(0, 1) == Color::Red && rotated.colorAt(1, 1) == Color::Yellow &&
+              rotated.colorAt(2, 1) == Color::DarkRed, "Rotated bottom row is the old left column");
+
+    const Sprite gray = sprite.grayscale();
+    check(gray.width() == 2 && gray.height() == 3 && !gray.isOpaque(1, 0), "Grayscale keeps size and transparency");
+    for (int y = 0; y < gray.height(); ++y) {
+        for (int x = 0; x < gray.width(); ++x) {
+            if (!gray.isOpaque(x, y)) continue;
+            const Color c = gray.colorAt(x, y);
+            check(c == Color::Black || c == Color::DarkGray || c == Color::Gray || c == Color::White,
+                  "Grayscale uses only gray colors");
+        }
+    }
+    check(gray.colorAt(0, 2) == Color::DarkGray && gray.colorAt(0, 0) == Color::Gray &&
+              gray.colorAt(1, 2) == Color::White, "Dark colors stay darker than bright colors");
+}
+
 void testRoomPlay()
 {
     RoomData room;
@@ -378,6 +404,7 @@ int main()
         testPieceGeneration();
         testCurseBorder();
         testAnimation();
+        testSpriteEffects();
         testRoomPlay();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
