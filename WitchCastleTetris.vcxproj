@@ -43,7 +43,6 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
       <AdditionalIncludeDirectories>$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -118,6 +117,25 @@
     <ClInclude Include="src\scene\StoryView.h" />
     <ClInclude Include="src\story\Castle.h" />
     <ClInclude Include="src\story\StoryScript.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="chapter_crisis.txt" />
+    <Text Include="chapter_finale.txt" />
+    <Text Include="chapter_rising.txt" />
+    <Text Include="ending.txt" />
+    <Text Include="prologue.txt" />
+    <Text Include="room1.txt" />
+    <Text Include="room10.txt" />
+    <Text Include="room2.txt" />
+    <Text Include="room3.txt" />
+    <Text Include="room4.txt" />
+    <Text Include="room5.txt" />
+    <Text Include="room6.txt" />
+    <Text Include="room7.txt" />
+    <Text Include="room8.txt" />
+    <Text Include="room9.txt" />
+    <Text Include="room_cleared.txt" />
+    <Text Include="room_failed.txt" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

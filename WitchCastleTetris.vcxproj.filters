@@ -1,162 +1,76 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="">
-      <UniqueIdentifier>{1b4db7eb-4057-5ddf-91e0-36dec72071f5}</UniqueIdentifier>
-    </Filter>
+    <ClCompile Include="src\app\Game.cpp" />
+    <ClCompile Include="src\app\main.cpp" />
+    <ClCompile Include="src\core\Board.cpp" />
+    <ClCompile Include="src\core\PieceGenerator.cpp" />
+    <ClCompile Include="src\core\Playfield.cpp" />
+    <ClCompile Include="src\core\Tetromino.cpp" />
+    <ClCompile Include="src\curse\Curse.cpp" />
+    <ClCompile Include="src\curse\CurseBook.cpp" />
+    <ClCompile Include="src\curse\Effect.cpp" />
+    <ClCompile Include="src\curse\Trigger.cpp" />
+    <ClCompile Include="src\platform\Audio.cpp" />
+    <ClCompile Include="src\platform\BeepAudio.cpp" />
+    <ClCompile Include="src\platform\Console.cpp" />
+    <ClCompile Include="src\platform\PosixConsole.cpp" />
+    <ClCompile Include="src\platform\TextUtil.cpp" />
+    <ClCompile Include="src\platform\WinConsole.cpp" />
+    <ClCompile Include="src\scene\PlayScene.cpp" />
+    <ClCompile Include="src\scene\PlayView.cpp" />
+    <ClCompile Include="src\scene\RoomPlay.cpp" />
+    <ClCompile Include="src\scene\StoryScenes.cpp" />
+    <ClCompile Include="src\scene\StoryView.cpp" />
+    <ClCompile Include="src\story\Castle.cpp" />
+    <ClCompile Include="src\story\StoryScript.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="src\app\Game.cpp">
-      <Filter></Filter>
-    </ClCompile>
-    <ClCompile Include="src\app\main.cpp">
-      <Filter></Filter>
-    </ClCompile>
-    <ClCompile Include="src\core\Board.cpp">
-      <Filter></Filter>
-    </ClCompile>
-    <ClCompile Include="src\core\PieceGenerator.cpp">
-      <Filter></Filter>
-    </ClCompile>
-    <ClCompile Include="src\core\Playfield.cpp">
-      <Filter></Filter>
-    </ClCompile>
-    <ClCompile Include="src\core\Tetromino.cpp">
-      <Filter></Filter>
-    </ClCompile>
-    <ClCompile Include="src\curse\Curse.cpp">
-      <Filter></Filter>
-    </ClCompile>
-    <ClCompile Include="src\curse\CurseBook.cpp">
-      <Filter></Filter>
-    </ClCompile>
-    <ClCompile Include="src\curse\Effect.cpp">
-      <Filter></Filter>
-    </ClCompile>
-    <ClCompile Include="src\curse\Trigger.cpp">
-      <Filter></Filter>
-    </ClCompile>
-    <ClCompile Include="src\platform\Audio.cpp">
-      <Filter></Filter>
-    </ClCompile>
-    <ClCompile Include="src\platform\BeepAudio.cpp">
-      <Filter></Filter>
-    </ClCompile>
-    <ClCompile Include="src\platform\Console.cpp">
-      <Filter></Filter>
-    </ClCompile>
-    <ClCompile Include="src\platform\PosixConsole.cpp">
-      <Filter></Filter>
-    </ClCompile>
-    <ClCompile Include="src\platform\TextUtil.cpp">
-      <Filter></Filter>
-    </ClCompile>
-    <ClCompile Include="src\platform\WinConsole.cpp">
-      <Filter></Filter>
-    </ClCompile>
-    <ClCompile Include="src\scene\PlayScene.cpp">
-      <Filter></Filter>
-    </ClCompile>
-    <ClCompile Include="src\scene\PlayView.cpp">
-      <Filter></Filter>
-    </ClCompile>
-    <ClCompile Include="src\scene\RoomPlay.cpp">
-      <Filter></Filter>
-    </ClCompile>
-    <ClCompile Include="src\scene\StoryScenes.cpp">
-      <Filter></Filter>
-    </ClCompile>
-    <ClCompile Include="src\scene\StoryView.cpp">
-      <Filter></Filter>
-    </ClCompile>
-    <ClCompile Include="src\story\Castle.cpp">
-      <Filter></Filter>
-    </ClCompile>
-    <ClCompile Include="src\story\StoryScript.cpp">
-      <Filter></Filter>
-    </ClCompile>
+    <ClInclude Include="src\app\Game.h" />
+    <ClInclude Include="src\common\Color.h" />
+    <ClInclude Include="src\common\GameError.h" />
+    <ClInclude Include="src\core\Board.h" />
+    <ClInclude Include="src\core\PieceGenerator.h" />
+    <ClInclude Include="src\core\Playfield.h" />
+    <ClInclude Include="src\core\Rules.h" />
+    <ClInclude Include="src\core\Tetromino.h" />
+    <ClInclude Include="src\curse\Curse.h" />
+    <ClInclude Include="src\curse\CurseBook.h" />
+    <ClInclude Include="src\curse\Effect.h" />
+    <ClInclude Include="src\curse\Trigger.h" />
+    <ClInclude Include="src\platform\Audio.h" />
+    <ClInclude Include="src\platform\BeepAudio.h" />
+    <ClInclude Include="src\platform\Console.h" />
+    <ClInclude Include="src\platform\Input.h" />
+    <ClInclude Include="src\platform\PosixConsole.h" />
+    <ClInclude Include="src\platform\TextUtil.h" />
+    <ClInclude Include="src\platform\WinConsole.h" />
+    <ClInclude Include="src\scene\PlayScene.h" />
+    <ClInclude Include="src\scene\PlayView.h" />
+    <ClInclude Include="src\scene\RoomPlay.h" />
+    <ClInclude Include="src\scene\Scene.h" />
+    <ClInclude Include="src\scene\StoryScenes.h" />
+    <ClInclude Include="src\scene\StoryView.h" />
+    <ClInclude Include="src\story\Castle.h" />
+    <ClInclude Include="src\story\StoryScript.h" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="src\app\Game.h">
-      <Filter></Filter>
-    </ClInclude>
-    <ClInclude Include="src\common\Color.h">
-      <Filter></Filter>
-    </ClInclude>
-    <ClInclude Include="src\common\GameError.h">
-      <Filter></Filter>
-    </ClInclude>
-    <ClInclude Include="src\core\Board.h">
-      <Filter></Filter>
-    </ClInclude>
-    <ClInclude Include="src\core\PieceGenerator.h">
-      <Filter></Filter>
-    </ClInclude>
-    <ClInclude Include="src\core\Playfield.h">
-      <Filter></Filter>
-    </ClInclude>
-    <ClInclude Include="src\core\Rules.h">
-      <Filter></Filter>
-    </ClInclude>
-    <ClInclude Include="src\core\Tetromino.h">
-      <Filter></Filter>
-    </ClInclude>
-    <ClInclude Include="src\curse\Curse.h">
-      <Filter></Filter>
-    </ClInclude>
-    <ClInclude Include="src\curse\CurseBook.h">
-      <Filter></Filter>
-    </ClInclude>
-    <ClInclude Include="src\curse\Effect.h">
-      <Filter></Filter>
-    </ClInclude>
-    <ClInclude Include="src\curse\Trigger.h">
-      <Filter></Filter>
-    </ClInclude>
-    <ClInclude Include="src\platform\Audio.h">
-      <Filter></Filter>
-    </ClInclude>
-    <ClInclude Include="src\platform\BeepAudio.h">
-      <Filter></Filter>
-    </ClInclude>
-    <ClInclude Include="src\platform\Console.h">
-      <Filter></Filter>
-    </ClInclude>
-    <ClInclude Include="src\platform\Input.h">
-      <Filter></Filter>
-    </ClInclude>
-    <ClInclude Include="src\platform\PosixConsole.h">
-      <Filter></Filter>
-    </ClInclude>
-    <ClInclude Include="src\platform\TextUtil.h">
-      <Filter></Filter>
-    </ClInclude>
-    <ClInclude Include="src\platform\WinConsole.h">
-      <Filter></Filter>
-    </ClInclude>
-    <ClInclude Include="src\scene\PlayScene.h">
-      <Filter></Filter>
-    </ClInclude>
-    <ClInclude Include="src\scene\PlayView.h">
-      <Filter></Filter>
-    </ClInclude>
-    <ClInclude Include="src\scene\RoomPlay.h">
-      <Filter></Filter>
-    </ClInclude>
-    <ClInclude Include="src\scene\Scene.h">
-      <Filter></Filter>
-    </ClInclude>
-    <ClInclude Include="src\scene\StoryScenes.h">
-      <Filter></Filter>
-    </ClInclude>
-    <ClInclude Include="src\scene\StoryView.h">
-      <Filter></Filter>
-    </ClInclude>
-    <ClInclude Include="src\story\Castle.h">
-      <Filter></Filter>
-    </ClInclude>
-    <ClInclude Include="src\story\StoryScript.h">
-      <Filter></Filter>
-    </ClInclude>
+    <Text Include="ending.txt" />
+    <Text Include="prologue.txt" />
+    <Text Include="chapter_rising.txt" />
+    <Text Include="chapter_finale.txt" />
+    <Text Include="room1.txt" />
+    <Text Include="room2.txt" />
+    <Text Include="room3.txt" />
+    <Text Include="room5.txt" />
+    <Text Include="room4.txt" />
+    <Text Include="room6.txt" />
+    <Text Include="room7.txt" />
+    <Text Include="room8.txt" />
+    <Text Include="room9.txt" />
+    <Text Include="room10.txt" />
+    <Text Include="room_cleared.txt" />
+    <Text Include="room_failed.txt" />
+    <Text Include="chapter_crisis.txt" />
   </ItemGroup>
 </Project>
