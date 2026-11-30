@@ -129,7 +129,7 @@ bool RoomPlay::handleInput(const Rules& rules)
         default:
             break;
         }
-        if (field_.isToppedOut()) break;
+        if (field_.isToppedOut() || progress_.isCleared()) break;   // 클리어 뒤 남은 키로 다음 블록이 움직이지 않게
     }
     return true;
 }
@@ -154,12 +154,15 @@ void RoomPlay::lockPiece(const Rules& rules)
         audio_.play(Sound::Lock);
     } else {
         audio_.play(Sound::LineClear);
-        if (rules.showBoard) {   // 암전 중에는 지워지는 줄도 보여 주지 않음
-            render(rules);
-            view_.animateLineClear(result.fullRows);
+        // 블록이 끝까지 떨어지면서 새로 꽉 찬 줄이 생기면 연쇄로 지운다
+        for (auto rows = result.fullRows; !rows.empty(); rows = field_.board().fullLines()) {
+            if (rules.showBoard) {   // 암전 중에는 지워지는 줄도 보여 주지 않음
+                render(rules);
+                view_.animateLineClear(rows);
+            }
+            field_.clearRows(rows);
+            progress_.recordClearedLines(static_cast<int>(rows.size()));
         }
-        field_.clearRows(result.fullRows);
-        progress_.recordClearedLines(static_cast<int>(result.fullRows.size()));
     }
 
     if (curse_->onLock(field_)) audio_.play(Sound::CurseStart);

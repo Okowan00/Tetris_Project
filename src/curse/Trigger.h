@@ -19,9 +19,10 @@ public:
 };
 
 // N초마다 M초 동안 발동. endsOnLock이면 블록을 고정할 때 일찍 풀린다(빙결).
+// waitAfterEnd이면 대기 N초를 효과가 끝난 뒤부터 센다(암전).
 class PeriodicTrigger final : public Trigger {
 public:
-    PeriodicTrigger(double period, double duration, bool endsOnLock = false);
+    PeriodicTrigger(double period, double duration, bool endsOnLock = false, bool waitAfterEnd = false);
 
     bool update(double elapsed) override;
     bool notifyLock() override;
@@ -33,6 +34,7 @@ private:
     double period_;
     double duration_;
     bool endsOnLock_;
+    bool waitAfterEnd_;
     double nextStart_;
     double activeUntil_ = 0.0;
     double now_ = 0.0;

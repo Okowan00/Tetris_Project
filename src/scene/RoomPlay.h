@@ -21,6 +21,7 @@ public:
 
     Outcome run();
     const std::string& failReason() const { return failReason_; }
+    double elapsed() const { return elapsed_; }
 
 private:
     Console& console_;

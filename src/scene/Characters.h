@@ -8,4 +8,5 @@ void loadAll();   // 게임을 시작할 때 모두 읽어서, 잘못된 파일�
 const Animation& prince();
 const Animation& princess();
 const Animation& witch();
+const Animation& attack(int roomNumber);   // 마지막 연출의 방별 공격 (1~kPowerRooms), sprites/attacks/
 } // namespace characters
