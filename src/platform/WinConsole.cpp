@@ -155,18 +155,31 @@ void WinConsole::drawPixels(int x, int y, int width, int rows, const std::vector
 
 std::optional<Input> WinConsole::pollKey()
 {
+    if (!pending_.empty()) {
+        const char next = pending_.front();
+        pending_.erase(0, 1);
+        return inputFromChar(next);
+    }
+
     if (!_kbhit()) return std::nullopt;
 
-    // 원본은 _getche()를 썼지만 입력 글자가 화면에 찍히지 않도록 _getch() 사용
-    int c = _getch();
+    // 원본은 _getche()를 썼지만 입력 글자가 화면에 찍히지 않도록 _getch() 계열 사용.
+    // 한글 자판으로 입력한 글자도 받을 수 있도록 유니코드로 읽는 _getwch()를 쓴다.
+    int c = _getwch();
     if (c == kExtKey || c == 0) {
-        switch (_getch()) {
+        switch (_getwch()) {
         case kKeyLeft:   return Input{ Key::Left, 0 };
         case kKeyRight:  return Input{ Key::Right, 0 };
         case kKeyUp:     return Input{ Key::Up, 0 };
         case kKeyDown:   return Input{ Key::Down, 0 };
         default:        return Input{ Key::Other, 0 };
         }
+    }
+    if (c >= 0x80) {
+        // 한글 자판일 때 'ㅎ', '하' 같은 글자를 같은 자리의 영문 키로 바꾼다
+        pending_ = keysFromHangul(static_cast<char32_t>(c));
+        if (pending_.empty()) return Input{ Key::Other, 0 };
+        return pollKey();
     }
     return inputFromChar(c);
 }

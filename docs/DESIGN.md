@@ -47,7 +47,8 @@ stateDiagram-v2
     Prologue --> RoomIntro: 1번 방
     RoomIntro --> Play
     Play --> RoomClear: 목표 줄 달성
-    Play --> GameOver: 천장 도달 / 시간 초과
+    Play --> RoomFail: 천장 도달 / 시간 초과
+    RoomFail --> GameOver: 쓰러진 왕자 · 문이 닫힘 · GAME OVER
     Play --> Title: 포기
     GameOver --> Play: R 다시 도전
     GameOver --> Title: Q
@@ -79,6 +80,7 @@ classDiagram
     Scene <|-- RoomIntroScene
     Scene <|-- PlayScene
     Scene <|-- RoomClearScene
+    Scene <|-- RoomFailScene
     Scene <|-- GameOverScene
     Scene <|-- EndingScene
 

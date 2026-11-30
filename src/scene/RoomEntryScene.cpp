@@ -2,7 +2,6 @@
 #include <algorithm>
 #include <chrono>
 #include <string>
-#include "platform/TextUtil.h"
 #include "scene/Characters.h"
 #include "scene/DoorArt.h"
 #include "scene/PixelCanvas.h"

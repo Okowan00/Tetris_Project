@@ -19,6 +19,10 @@ public:
     bool isOpaque(int x, int y) const;    // 범위 밖은 투명
     Color colorAt(int x, int y) const;    // 투명하면 Black
 
+    // 그림 파일을 늘리지 않고 연출용으로 바꿔 쓰는 그림
+    Sprite rotatedCounterClockwise() const;   // 반시계 방향 90도 (가로세로가 바뀐다)
+    Sprite grayscale() const;             // 밝기만 남긴 회색조 (검정·진회색·회색·흰색)
+
 private:
     std::vector<std::string> pixels_;
 

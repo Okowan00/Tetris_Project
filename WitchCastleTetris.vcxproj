@@ -92,6 +92,8 @@
     <ClCompile Include="src\scene\FinalAttackScene.cpp" />
     <ClCompile Include="src\scene\PixelCanvas.cpp" />
     <ClCompile Include="src\scene\RoomEntryScene.cpp" />
+    <ClCompile Include="src\scene\Banner.cpp" />
+    <ClCompile Include="src\scene\RoomFailScene.cpp" />
     <ClCompile Include="src\scene\Sprite.cpp" />
     <ClCompile Include="src\scene\SpriteView.cpp" />
     <ClCompile Include="src\scene\CurseBorder.cpp" />
@@ -134,6 +136,8 @@
     <ClInclude Include="src\scene\FinalAttackScene.h" />
     <ClInclude Include="src\scene\PixelCanvas.h" />
     <ClInclude Include="src\scene\RoomEntryScene.h" />
+    <ClInclude Include="src\scene\Banner.h" />
+    <ClInclude Include="src\scene\RoomFailScene.h" />
     <ClInclude Include="src\scene\Sprite.h" />
     <ClInclude Include="src\scene\SpriteView.h" />
     <ClInclude Include="src\scene\CurseBorder.h" />
