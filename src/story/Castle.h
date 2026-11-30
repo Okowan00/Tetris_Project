@@ -18,6 +18,7 @@ struct RoomData {
     int stickRate = 0;           // 원본 stick_rate: 막대가 나올 확률 기준값
     Color themeColor = Color::Gray;
     std::string witchLine;       // 방에 들어갈 때 마녀의 대사
+    std::string magicName{};     // 획득 메시지에 쓸 마법 이름
 };
 
 // 성 전체(방 10개)의 데이터. 만들 때 값을 검사해서 잘못되면 ConfigError.

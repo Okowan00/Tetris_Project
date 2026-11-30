@@ -1,5 +1,6 @@
 ﻿#include "curse/CurseBook.h"
 #include <string>
+#include <type_traits>
 #include <utility>
 #include <vector>
 #include "common/GameError.h"
@@ -10,6 +11,9 @@ namespace {
 template <typename... Effects>
 std::vector<std::unique_ptr<Effect>> effects(std::unique_ptr<Effects>... list)
 {
+    static_assert(((std::is_base_of_v<RuleEffect, Effects> ||
+                    std::is_base_of_v<InstantEffect, Effects>) && ...),
+                  "A curse effect must implement RuleEffect or InstantEffect");
     std::vector<std::unique_ptr<Effect>> result;
     (result.push_back(std::move(list)), ...);
     return result;
@@ -67,8 +71,8 @@ std::unique_ptr<Curse> CurseBook::create(int roomNumber)
                          make_unique<PeriodicTrigger>(20.0, 0.0),
                          effects(make_unique<GarbageRowEffect>()));
     case 10:
-        return makeCurse("암전", "12초마다 4초 동안 게임판 전체가 꺼진다. 쌓인 블록도 떨어지는 블록도 안 보인다.",
-                         make_unique<PeriodicTrigger>(12.0, 4.0),
+        return makeCurse("암전", "12초를 기다린 뒤 4초 동안 게임판 전체가 꺼진다. 쌓인 블록도 떨어지는 블록도 안 보인다.",
+                         make_unique<PeriodicTrigger>(12.0, 4.0, false, true),
                          effects(make_unique<BlackoutEffect>()));
     default:
         throw ConfigError("저주가 정의되지 않은 방 번호: " + std::to_string(roomNumber));

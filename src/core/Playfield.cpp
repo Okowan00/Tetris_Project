@@ -9,33 +9,30 @@ Playfield::Playfield(unsigned seed, int stickRate)
 {
 }
 
+bool Playfield::acceptCandidate(const Tetromino& candidate)
+{
+    if (board_.collides(candidate)) return false;
+    piece_ = candidate;
+    return true;
+}
+
 bool Playfield::tryMove(int dx)
 {
-    const Tetromino moved = piece_.moved(dx, 0);
-    if (board_.collides(moved)) return false;
-    piece_ = moved;
-    return true;
+    return acceptCandidate(piece_.moved(dx, 0));
 }
 
 bool Playfield::tryRotate()
 {
     const Tetromino rotated = piece_.rotated();
     for (int dx : { 0, -1, 1, -2, 2 }) {
-        const Tetromino candidate = rotated.moved(dx, 0);
-        if (!board_.collides(candidate)) {
-            piece_ = candidate;
-            return true;
-        }
+        if (acceptCandidate(rotated.moved(dx, 0))) return true;
     }
     return false;
 }
 
 bool Playfield::tryFall()
 {
-    const Tetromino down = piece_.moved(0, 1);
-    if (board_.collides(down)) return false;
-    piece_ = down;
-    return true;
+    return acceptCandidate(piece_.moved(0, 1));
 }
 
 LockResult Playfield::lock()
@@ -46,6 +43,8 @@ LockResult Playfield::lock()
         result.toppedOut = true;
         return result;
     }
+    // 이미 판에 합쳐졌으니 화면 밖으로 치워 둔다 (줄이 내려갈 때 옛 자리에 잔상이 남지 않게)
+    piece_.resetPosition();
     result.fullRows = board_.fullLines();
     return result;
 }

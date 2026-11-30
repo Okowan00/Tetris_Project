@@ -1,5 +1,8 @@
 ﻿#include "scene/StoryView.h"
+#include <chrono>
+#include <string>
 #include "platform/TextUtil.h"
+#include "scene/Banner.h"
 
 namespace {
 constexpr int kScreenWidth = 80;
@@ -8,7 +11,15 @@ constexpr int kFrameRight = 76;
 constexpr int kFrameTop = 1;
 constexpr int kFrameBottom = 22;
 constexpr int kTypeDelayMs = 18;
+constexpr int kAnimationTickMs = 15;
 } // namespace
+
+static_assert(StoryView::kBannerRows == banner::kRows, "StoryView와 banner의 띠 높이가 같아야 한다");
+
+void StoryView::banner(const RoomData& room)
+{
+    banner::draw(console_, 0, banner::roomTitle(room.number, room.title), room.themeColor);
+}
 
 StoryView::StoryView(Console& console)
     : console_(console)
@@ -80,4 +91,16 @@ void StoryView::footer(const std::string& text)
 Input StoryView::waitKey()
 {
     return console_.waitKey();
+}
+
+Input StoryView::waitKey(std::vector<SpriteView>& characters)
+{
+    using Clock = std::chrono::steady_clock;
+    const auto start = Clock::now();
+    while (true) {
+        if (const auto in = console_.pollKey()) return *in;
+        const double seconds = std::chrono::duration<double>(Clock::now() - start).count();
+        for (SpriteView& character : characters) character.draw(seconds);
+        console_.sleepMs(kAnimationTickMs);
+    }
 }

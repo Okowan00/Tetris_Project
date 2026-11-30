@@ -5,6 +5,7 @@
 #include <csignal>
 #include <cstdio>
 #include <cstdlib>
+#include <sys/ioctl.h>
 #include <termios.h>
 #include <unistd.h>
 
@@ -105,6 +106,19 @@ void PosixConsole::clear()
     flush();
 }
 
+int PosixConsole::rows() const
+{
+    winsize size{};
+    if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &size) != 0 || size.ws_row == 0) return 25;
+    return size.ws_row;
+}
+
+void PosixConsole::writeHalfBlock(Color top, Color bottom)
+{
+    setColor(top, bottom);
+    write("\xE2\x96\x80");   // U+2580 위쪽 절반 블록
+}
+
 void PosixConsole::flush()
 {
     std::size_t done = 0;
@@ -118,8 +132,28 @@ void PosixConsole::flush()
 
 std::optional<Input> PosixConsole::pollKey()
 {
+    if (!pending_.empty()) {
+        const char next = pending_.front();
+        pending_.erase(0, 1);
+        return inputFromChar(next);
+    }
+
     unsigned char c;
     if (!readByte(c)) return std::nullopt;
+
+    if (c >= 0xC0) {
+        // UTF-8 여러 바이트 글자 (한글 자판일 때 'ㅎ', '하' 등)
+        const int extra = (c >= 0xF0) ? 3 : (c >= 0xE0) ? 2 : 1;
+        char32_t cp = c & (0x3F >> extra);
+        for (int i = 0; i < extra; ++i) {
+            unsigned char cont;
+            if (!readByte(cont) || (cont & 0xC0) != 0x80) return Input{ Key::Other, 0 };
+            cp = (cp << 6) | (cont & 0x3F);
+        }
+        pending_ = keysFromHangul(cp);
+        if (pending_.empty()) return Input{ Key::Other, 0 };
+        return pollKey();
+    }
 
     if (c == 27) {
         // 방향키는 ESC [ A 처럼 3바이트로 들어온다

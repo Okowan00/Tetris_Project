@@ -8,17 +8,21 @@ constexpr int kTickMs = 15;                  // 원본 main 루프의 Sleep(15)
 constexpr double kMaxFrameSeconds = 0.25;    // 창 이동 등으로 멈췄다 돌아와도 시간이 튀지 않게
 constexpr int kClearPauseMs = 900;
 constexpr int kFailPauseMs = 700;
+constexpr const char* kQuitPrompt = "이 도전을 포기할까요?  Y / N";
 using Clock = std::chrono::steady_clock;
 } // namespace
 
-RoomPlay::RoomPlay(Console& console, Audio& audio, const RoomData& room, unsigned seed, int& score)
+RoomPlay::RoomPlay(Console& console, Audio& audio, const RoomData& room, unsigned seed, int& score,
+                   MagicClock::time_point (*magicNow)())
     : console_(console),
       audio_(audio),
       room_(room),
-      score_(score),
+      progress_(score, room.number, room.targetLines),
       field_(seed, room.stickRate),
       curse_(CurseBook::create(room.number)),
-      view_(console)
+      border_(room.themeColor),
+      view_(console),
+      magicNow_(magicNow)
 {
 }
 
@@ -35,16 +39,24 @@ RoomPlay::Outcome RoomPlay::run()
     view_.invalidate();
     console_.drainKeys();
 
+    // 방을 플레이하는 동안만 배경음. 포기·예외로 빠져나가도 꺼진다.
+    struct MusicGuard {
+        Audio& audio;
+        ~MusicGuard() { audio.setMusic(false); }
+    } music{ audio_ };
+    audio_.setMusic(true);
+
     auto fail = [this](const std::string& reason) {
         failReason_ = reason;
+        audio_.setMusic(false);
         audio_.play(Sound::GameOver);
         render(currentRules());
         console_.sleepMs(kFailPauseMs);
         return Outcome::Failed;
     };
 
-    // 일시정지·포기 확인으로 멈춘 시간은 kMaxFrameSeconds까지만 반영된다
     auto last = Clock::now();
+    magicTimer_.start(magicNow_());
     while (true) {
         const auto now = Clock::now();
         double dt = std::chrono::duration<double>(now - last).count();
@@ -53,9 +65,9 @@ RoomPlay::Outcome RoomPlay::run()
         elapsed_ += dt;
 
         // 1. 키 입력
-        if (!handleInput(currentRules())) return Outcome::Quit;
+        if (const auto outcome = handleInput(currentRules(), last)) return *outcome;
         if (field_.isToppedOut()) return fail("블록이 천장까지 쌓였다.");
-        if (lines_ >= room_.targetLines) break;
+        if (progress_.isCleared()) break;
 
         // 2. 저주
         if (curse_->update(elapsed_, field_)) audio_.play(Sound::CurseStart);
@@ -68,12 +80,12 @@ RoomPlay::Outcome RoomPlay::run()
         // 3. 자동 낙하 (원본: i % speed == 0 일 때 한 칸)
         fallMs_ += dt * 1000.0 * rules.gravityScale;
         const double interval = room_.speedTicks * static_cast<double>(kTickMs);
-        while (fallMs_ >= interval && !field_.isToppedOut()) {
+        while (fallMs_ >= interval && !field_.isToppedOut() && !progress_.isCleared()) {
             fallMs_ -= interval;
             fall(rules);
         }
         if (field_.isToppedOut()) return fail("블록이 천장까지 쌓였다.");
-        if (lines_ >= room_.targetLines) break;
+        if (progress_.isCleared()) break;
 
         // 4. 그리기
         render(rules);
@@ -81,14 +93,16 @@ RoomPlay::Outcome RoomPlay::run()
     }
 
     // 봉인 해제
+    earnedMagic_ = !magicTimer_.isExpired(magicNow_());
     render(currentRules());
+    audio_.setMusic(false);
     audio_.play(Sound::RoomClear);
     view_.drawStatus("봉인문이 열린다!", Color::Yellow);
     console_.sleepMs(kClearPauseMs);
     return Outcome::Cleared;
 }
 
-bool RoomPlay::handleInput(const Rules& rules)
+std::optional<RoomPlay::Outcome> RoomPlay::handleInput(const Rules& rules, Clock::time_point& last)
 {
     while (auto in = console_.pollKey()) {
         switch (in->key) {
@@ -111,17 +125,25 @@ bool RoomPlay::handleInput(const Rules& rules)
             fallMs_ = 0.0;
             break;
         case Key::Escape:
-            if (confirmQuit()) return false;
+        case Key::Char: {
+            if (in->key == Key::Char && in->ch != 'p') break;
+            const auto pausedAt = Clock::now();
+            magicTimer_.pause(magicNow_());
+            if (in->key == Key::Escape) {
+                if (confirm(kQuitPrompt)) return Outcome::Quit;
+            } else if (const auto outcome = pause()) {
+                return outcome;
+            }
+            magicTimer_.resume(magicNow_());
+            last += Clock::now() - pausedAt;
             break;
-        case Key::Char:
-            if (in->ch == 'p' && !pause()) return false;
-            break;
+        }
         default:
             break;
         }
-        if (field_.isToppedOut()) break;
+        if (field_.isToppedOut() || progress_.isCleared()) break;   // 클리어 뒤 남은 키로 다음 블록이 움직이지 않게
     }
-    return true;
+    return std::nullopt;
 }
 
 void RoomPlay::fall(const Rules& rules)
@@ -143,33 +165,41 @@ void RoomPlay::lockPiece(const Rules& rules)
     if (result.fullRows.empty()) {
         audio_.play(Sound::Lock);
     } else {
+        const auto lockedAt = magicNow_();
         audio_.play(Sound::LineClear);
+        // 원본처럼 지운 줄 수만큼만 윗줄이 내려온다 (떠 있는 칸은 그대로)
+        const int clearedLines = static_cast<int>(result.fullRows.size());
+        // 목표를 채우면 줄 삭제 연출이 시작되기 전의 고정 시각을 사용한다.
+        if (!progress_.isCleared() && progress_.lines() + clearedLines >= progress_.targetLines()) {
+            magicTimer_.pause(lockedAt);
+        }
         if (rules.showBoard) {   // 암전 중에는 지워지는 줄도 보여 주지 않음
             render(rules);
             view_.animateLineClear(result.fullRows);
         }
         field_.clearRows(result.fullRows);
-        // 원본 점수 공식 100 + level * 10 (+ rand() % 10은 뺐다)
-        const int cleared = static_cast<int>(result.fullRows.size());
-        score_ += cleared * (100 + (room_.number - 1) * 10);
-        lines_ += cleared;
+        progress_.recordClearedLines(clearedLines);
     }
 
+    if (progress_.isCleared()) return;
     if (curse_->onLock(field_)) audio_.play(Sound::CurseStart);
     field_.spawnNext(rules.giantPieceChance);
 }
 
-bool RoomPlay::pause()
+std::optional<RoomPlay::Outcome> RoomPlay::pause()
 {
-    view_.drawStatus("일시정지 - 아무 키나 누르면 계속", Color::Yellow);
+    view_.drawStatus("일시정지  R 다시하기  Esc 포기  그 외 계속", Color::Yellow);
     const Input in = console_.waitKey();
     view_.invalidate();
-    return in.key != Key::Escape || !confirmQuit();
+    if (in.key == Key::Char && in.ch == 'r' &&
+        confirm("이 스테이지를 다시 시작할까요?  Y / N")) return Outcome::Restart;
+    if (in.key == Key::Escape && confirm(kQuitPrompt)) return Outcome::Quit;
+    return std::nullopt;
 }
 
-bool RoomPlay::confirmQuit()
+bool RoomPlay::confirm(const char* message)
 {
-    view_.drawStatus("이 도전을 포기할까요?  Y / N", Color::Yellow);
+    view_.drawStatus(message, Color::Yellow);
     while (true) {
         const Input in = console_.waitKey();
         if (in.key == Key::Char && in.ch == 'y') return true;
@@ -182,11 +212,14 @@ bool RoomPlay::confirmQuit()
 
 void RoomPlay::render(const Rules& rules)
 {
-    view_.drawPlayfield(field_, room_.themeColor, rules.showBoard);
+    const Color border = border_.colorAt(*curse_, elapsed_);
+    view_.drawPlayfield(field_, border, rules.showBoard);
+
+    view_.drawCharacters(elapsed_);
 
     std::optional<int> next;
     if (rules.showNext) next = field_.nextShape();
-    view_.drawNext(next, room_.themeColor);
+    view_.drawNext(next, border);
 
     HudInfo hud;
     hud.roomNumber = room_.number;
@@ -195,15 +228,18 @@ void RoomPlay::render(const Rules& rules)
     hud.curseDescription = curse_->description();
     hud.curseStatus = curse_->status();
     hud.curseActive = curse_->isAlert();
-    hud.lines = lines_;
-    hud.targetLines = room_.targetLines;
-    hud.score = score_;
+    hud.lines = progress_.lines();
+    hud.targetLines = progress_.targetLines();
+    hud.score = progress_.score();
     if (rules.timeLimit) {
         hud.seconds = *rules.timeLimit - elapsed_;
         hud.countdown = true;
     } else {
         hud.seconds = elapsed_;
     }
+    const auto now = magicNow_();
+    hud.magicSeconds = magicTimer_.remainingSeconds(now);
+    hud.magicExpired = magicTimer_.isExpired(now);
     view_.drawHud(hud);
     console_.flush();
 }

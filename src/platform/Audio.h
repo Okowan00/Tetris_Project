@@ -11,12 +11,14 @@ class Audio {
 public:
     virtual ~Audio() = default;
     virtual void play(Sound sound) noexcept = 0;
+    virtual void setMusic(bool playing) noexcept = 0;   // 배경음 켜기/끄기 (반복 재생)
 };
 
 // 아무 소리도 내지 않는 구현 (Mac·Linux, 또는 소리 장치를 쓸 수 없을 때)
 class SilentAudio final : public Audio {
 public:
     void play(Sound) noexcept override {}
+    void setMusic(bool) noexcept override {}
 };
 
 // 현재 플랫폼에 맞는 Audio 생성. 실패하면 SilentAudio로 대신한다.

@@ -43,6 +43,8 @@ public:
     bool placePoison();        // 오염: 독 블록 놓기
 
 private:
+    bool acceptCandidate(const Tetromino& candidate);
+
     std::mt19937 rng_;
     PieceGenerator generator_;
     Board board_;

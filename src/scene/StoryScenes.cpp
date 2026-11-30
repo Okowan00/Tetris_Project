@@ -3,7 +3,10 @@
 #include <vector>
 #include "curse/CurseBook.h"
 #include "platform/TextUtil.h"
+#include "scene/Characters.h"
+#include "scene/FinalAttackScene.h"
 #include "scene/PlayScene.h"
+#include "scene/RoomEntryScene.h"
 #include "scene/StoryView.h"
 
 namespace {
@@ -42,10 +45,15 @@ std::unique_ptr<Scene> TitleScene::run(GameContext& context)
     for (int i = 0; i < 3; ++i) context.console.print(menuX, 16 + i, menu[i], Color::Yellow);
     view.footer("번호를 누르세요");
 
+    std::vector<SpriteView> cast;
+    cast.emplace_back(context.console, characters::prince(), 5, 14);
+    cast.emplace_back(context.console, characters::princess(), 60, 14);
+
     while (true) {
-        const Input in = view.waitKey();
+        const Input in = view.waitKey(cast);
         if (isChar(in, '1') || in.key == Key::Enter) {
             context.score = 0;
+            context.magic.reset();
             return std::make_unique<PrologueScene>();
         }
         if (isChar(in, '2')) return std::make_unique<RoomSelectScene>();
@@ -77,7 +85,8 @@ std::unique_ptr<Scene> RoomSelectScene::run(GameContext& context)
         int n = (in.ch == '0') ? 10 : in.ch - '0';
         if (n >= 1 && n <= count) {
             context.score = 0;
-            return std::make_unique<RoomIntroScene>(n);
+            context.magic.reset();
+            return std::make_unique<RoomEntryScene>(n);
         }
     }
 }
@@ -90,7 +99,7 @@ std::unique_ptr<Scene> PrologueScene::run(GameContext& context)
     view.typeLines(4, context.script.prologue());
     view.footer("아무 키나 누르면 성 안으로 들어갑니다");
     view.waitKey();
-    return std::make_unique<RoomIntroScene>(1);
+    return std::make_unique<RoomEntryScene>(1);
 }
 
 // ---------- 방 입장 ----------
@@ -139,11 +148,14 @@ std::unique_ptr<Scene> RoomClearScene::run(GameContext& context)
     StoryView view(context.console);
     view.beginPage(room.themeColor);
     view.typeLines(7, context.script.roomCleared(room, nextTitle));
+    view.printCentered(15, earnedMagic_ ? room.magicName + " 마법을 획득하였습니다."
+                                        : "마법 획득 실패 (시간 초과)",
+                       earnedMagic_ ? Color::SkyBlue : Color::Red);
     view.footer(last ? "아무 키나 누르세요" : "아무 키나 누르면 다음 방으로");
     view.waitKey();
 
-    if (last) return std::make_unique<EndingScene>();
-    return std::make_unique<RoomIntroScene>(roomNumber_ + 1);
+    if (last) return std::make_unique<FinalAttackScene>();
+    return std::make_unique<RoomEntryScene>(roomNumber_ + 1);
 }
 
 // ---------- 게임오버 ----------
