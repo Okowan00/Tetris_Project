@@ -97,6 +97,8 @@
     <ClCompile Include="src\scene\CurseBorder.cpp" />
     <ClCompile Include="src\scene\RoomPlay.cpp" />
     <ClCompile Include="src\scene\RoomProgress.cpp" />
+    <ClCompile Include="src\scene\MagicTimer.cpp" />
+    <ClCompile Include="src\story\PrinceMagic.cpp" />
     <ClCompile Include="src\scene\StoryScenes.cpp" />
     <ClCompile Include="src\scene\StoryView.cpp" />
     <ClCompile Include="src\story\Castle.cpp" />
@@ -137,6 +139,8 @@
     <ClInclude Include="src\scene\CurseBorder.h" />
     <ClInclude Include="src\scene\RoomPlay.h" />
     <ClInclude Include="src\scene\RoomProgress.h" />
+    <ClInclude Include="src\scene\MagicTimer.h" />
+    <ClInclude Include="src\story\PrinceMagic.h" />
     <ClInclude Include="src\scene\Scene.h" />
     <ClInclude Include="src\scene\StoryScenes.h" />
     <ClInclude Include="src\scene\StoryView.h" />

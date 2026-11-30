@@ -31,10 +31,12 @@ private:
 
 class RoomClearScene final : public Scene {      // 봉인 해제 → 다음 방 또는 엔딩
 public:
-    explicit RoomClearScene(int roomNumber) : roomNumber_(roomNumber) {}
+    RoomClearScene(int roomNumber, bool earnedMagic)
+        : roomNumber_(roomNumber), earnedMagic_(earnedMagic) {}
     std::unique_ptr<Scene> run(GameContext& context) override;
 private:
     int roomNumber_;
+    bool earnedMagic_;
 };
 
 class GameOverScene final : public Scene {       // 실패 → 다시 도전 또는 타이틀

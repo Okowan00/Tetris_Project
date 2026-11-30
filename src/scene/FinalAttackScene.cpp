@@ -62,8 +62,8 @@ std::unique_ptr<Scene> FinalAttackScene::run(GameContext& context)
     using Clock = std::chrono::steady_clock;
 
     std::vector<int> rooms;   // 힘을 얻은 방 번호, 작은 번호부터
-    for (int n = 1; n <= kPowerRooms; ++n) {
-        if (context.powers[static_cast<std::size_t>(n - 1)]) rooms.push_back(n);
+    for (int n = 1; n <= kAttackRooms; ++n) {
+        if (context.magic.has(n)) rooms.push_back(n);
     }
     if (rooms.empty()) return std::make_unique<EndingScene>();
 

@@ -99,6 +99,12 @@
     <ClCompile Include="src\scene\RoomProgress.cpp">
       <Filter></Filter>
     </ClCompile>
+    <ClCompile Include="src\scene\MagicTimer.cpp">
+      <Filter></Filter>
+    </ClCompile>
+    <ClCompile Include="src\story\PrinceMagic.cpp">
+      <Filter></Filter>
+    </ClCompile>
     <ClCompile Include="src\scene\StoryScenes.cpp">
       <Filter></Filter>
     </ClCompile>
@@ -213,6 +219,12 @@
       <Filter></Filter>
     </ClInclude>
     <ClInclude Include="src\scene\RoomProgress.h">
+      <Filter></Filter>
+    </ClInclude>
+    <ClInclude Include="src\scene\MagicTimer.h">
+      <Filter></Filter>
+    </ClInclude>
+    <ClInclude Include="src\story\PrinceMagic.h">
       <Filter></Filter>
     </ClInclude>
     <ClInclude Include="src\scene\Scene.h">

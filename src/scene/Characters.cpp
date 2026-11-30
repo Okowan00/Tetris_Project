@@ -27,7 +27,7 @@ const Animation& characters::attack(int roomNumber)
 {
     static const std::vector<Animation> all = [] {
         std::vector<Animation> list;
-        for (int n = 1; n <= kPowerRooms; ++n) {
+        for (int n = 1; n <= kAttackRooms; ++n) {
             const std::string name = std::string("sprites/attacks/room") + (n < 10 ? "0" : "") + std::to_string(n) + ".txt";
             list.push_back(loadAnimation(resourcePath(name)));
         }

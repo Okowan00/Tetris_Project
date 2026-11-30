@@ -28,8 +28,8 @@ void Game::run()
 void Game::runAttackDemo(const std::string& powers)
 {
     GameContext context{ console_, audio_, castle_, script_, std::mt19937{ std::random_device{}() } };
-    for (std::size_t i = 0; i < context.powers.size() && i < powers.size(); ++i) {
-        context.powers[i] = powers[i] == '1';
+    for (std::size_t i = 0; i < static_cast<std::size_t>(kAttackRooms) && i < powers.size(); ++i) {
+        if (powers[i] == '1') context.magic.acquire(static_cast<int>(i) + 1);
     }
 
     FinalAttackScene().run(context);   // 공격 연출만 보고 끝낸다 (이어지는 엔딩 장면은 건너뜀)

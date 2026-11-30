@@ -181,10 +181,18 @@ void PlayView::drawHud(const HudInfo& hud)
                   hud.countdown ? "남은 시간" : "경과 시간", sec / 60, sec % 60);
     hudLine(y++, buf, hud.countdown ? Color::Yellow : Color::Gray);
 
+    if (hud.magicExpired) {
+        hudLine(16, "마법 획득 불가 (시간 초과)", Color::Red);
+    } else {
+        std::snprintf(buf, sizeof(buf), "마법 획득까지 %02d:%02d",
+                      hud.magicSeconds / 60, hud.magicSeconds % 60);
+        hudLine(16, buf, Color::Yellow);
+    }
+
     hudLine(kStatusY, hud.curseStatus, hud.curseActive ? Color::Red : Color::DarkSkyBlue);
 
-    hudLine(19, "<- ->  이동     ^  회전     v  내리기", Color::DarkGray);
-    hudLine(20, "Space  떨어뜨리기   P  일시정지   Esc  포기", Color::DarkGray);
+    hudLine(19, "<- -> 이동  ^ 회전  v 내리기  Esc 포기", Color::DarkGray);
+    hudLine(20, "Space 낙하  P 일시정지  P → R 다시하기", Color::DarkGray);
 }
 
 void PlayView::drawStatus(const std::string& message, Color color)

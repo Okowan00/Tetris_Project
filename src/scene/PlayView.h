@@ -23,6 +23,8 @@ struct HudInfo {
     int score = 0;
     double seconds = 0.0;      // 경과 시간 또는 남은 시간
     bool countdown = false;    // true면 seconds가 남은 시간
+    int magicSeconds = 0;
+    bool magicExpired = false;
 };
 
 // 플레이 화면 그리기 담당. 원본의 show_cur_block / erase_cur_block / show_total_block /
