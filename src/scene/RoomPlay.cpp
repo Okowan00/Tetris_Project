@@ -167,20 +167,18 @@ void RoomPlay::lockPiece(const Rules& rules)
     } else {
         const auto lockedAt = magicNow_();
         audio_.play(Sound::LineClear);
-        // 블록이 끝까지 떨어지면서 새로 꽉 찬 줄이 생기면 연쇄로 지운다
-        for (auto rows = result.fullRows; !rows.empty(); rows = field_.board().fullLines()) {
-            const int clearedLines = static_cast<int>(rows.size());
-            // 연쇄로 목표를 채워도 연출이 시작되기 전의 고정 시각을 사용한다.
-            if (!progress_.isCleared() && progress_.lines() + clearedLines >= progress_.targetLines()) {
-                magicTimer_.pause(lockedAt);
-            }
-            if (rules.showBoard) {   // 암전 중에는 지워지는 줄도 보여 주지 않음
-                render(rules);
-                view_.animateLineClear(rows);
-            }
-            field_.clearRows(rows);
-            progress_.recordClearedLines(clearedLines);
+        // 원본처럼 지운 줄 수만큼만 윗줄이 내려온다 (떠 있는 칸은 그대로)
+        const int clearedLines = static_cast<int>(result.fullRows.size());
+        // 목표를 채우면 줄 삭제 연출이 시작되기 전의 고정 시각을 사용한다.
+        if (!progress_.isCleared() && progress_.lines() + clearedLines >= progress_.targetLines()) {
+            magicTimer_.pause(lockedAt);
         }
+        if (rules.showBoard) {   // 암전 중에는 지워지는 줄도 보여 주지 않음
+            render(rules);
+            view_.animateLineClear(result.fullRows);
+        }
+        field_.clearRows(result.fullRows);
+        progress_.recordClearedLines(clearedLines);
     }
 
     if (progress_.isCleared()) return;
