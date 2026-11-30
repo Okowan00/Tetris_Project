@@ -28,7 +28,6 @@ public:
 
     std::vector<int> fullLines() const;             // 가득 찬 줄 번호 (위쪽부터)
     void removeLine(int row);                       // 그 줄을 지우고 윗줄을 내림
-    void settle();                                  // 떠 있는 칸을 열마다 바닥까지 떨어뜨림
 
     // 9번 심연의 방: 바닥에서 구멍 한 칸 뚫린 줄이 올라옴. 맨 윗줄이 밀려나면 false
     bool pushGarbageRow(std::mt19937& rng);

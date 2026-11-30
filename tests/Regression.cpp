@@ -133,14 +133,14 @@ void testLineClear()
         }
     }
 
-    // A floating horizontal I falls all the way down after settle().
+    // A floating horizontal I above a cleared row moves down by exactly one row, not to the floor.
     Board board;
     Tetromino floating(0);
     check(board.merge(floating.moved(1 - floating.x(), 5 - floating.y())), "Place floating I");
-    board.settle();
+    board.removeLine(Board::kPlayRows - 1);
     for (int col = 1; col <= 4; ++col) {
-        check(board.at(5, col) == CellType::Empty &&
-                  board.at(Board::kPlayRows - 1, col) == CellType::Block, "Floating cells fall to floor");
+        check(board.at(5, col) == CellType::Empty && board.at(6, col) == CellType::Block &&
+                  board.at(Board::kPlayRows - 1, col) == CellType::Empty, "Floating cells drop one row only");
     }
 }
 
@@ -453,7 +453,7 @@ void testRoomPlay(std::chrono::seconds playTime, bool paused, int stageNumber)
           "HUD shows when magic has expired");
 }
 
-void testCascadeMagicDeadline()
+void testLockMagicDeadline()
 {
     class DelayedClearAudio final : public Audio {
         void play(Sound sound) noexcept override
@@ -463,10 +463,10 @@ void testCascadeMagicDeadline()
         void setMusic(bool) noexcept override {}
     } audio;
 
-    RoomData room{1, "", Chapter::Rising, 2, 10, 99, Color::Gray, ""};
+    RoomData room{1, "", Chapter::Rising, 1, 10, 99, Color::Gray, ""};
     ScriptedConsole console;
     console.events = {{std::nullopt}};
-    // The last I fills one row, then settling forms the second row.
+    // The last I fills one row at the deadline; the clear animation then pushes the clock past it.
     const std::vector<int> columns{2, 9, 8, 1, 5, 5, 9, 1};
     for (std::size_t i = 0; i < columns.size(); ++i) {
         const int column = columns[i];
@@ -477,8 +477,8 @@ void testCascadeMagicDeadline()
     }
     int score = 0;
     RoomPlay play(console, audio, room, 42, score, &ScriptedConsole::readClock);
-    check(play.run() == RoomPlay::Outcome::Cleared && score == 200 && play.earnedMagic(),
-          "Cascade counts each clear once and awards magic at the locking deadline");
+    check(play.run() == RoomPlay::Outcome::Cleared && score == 100 && play.earnedMagic(),
+          "Magic deadline uses the lock time, not the end of the clear animation");
 }
 
 void testRetryAndNewGame()
@@ -611,7 +611,7 @@ int main()
         testRoomPlay(180s, true, 1);
         testRoomPlay(181s, false, 1);
         testRoomPlay(181s, false, 8);
-        testCascadeMagicDeadline();
+        testLockMagicDeadline();
         testRetryAndNewGame();
         testStageRestart();
         testRestartCancellation();

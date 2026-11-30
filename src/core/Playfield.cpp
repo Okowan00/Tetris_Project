@@ -43,7 +43,7 @@ LockResult Playfield::lock()
         result.toppedOut = true;
         return result;
     }
-    // 이미 판에 합쳐졌으니 화면 밖으로 치워 둔다 (연쇄로 줄이 내려갈 때 옛 자리에 잔상이 남지 않게)
+    // 이미 판에 합쳐졌으니 화면 밖으로 치워 둔다 (줄이 내려갈 때 옛 자리에 잔상이 남지 않게)
     piece_.resetPosition();
     result.fullRows = board_.fullLines();
     return result;
@@ -53,7 +53,6 @@ void Playfield::clearRows(const std::vector<int>& rows)
 {
     // rows는 위쪽 줄부터 정렬되어 있어서 차례로 지워도 아래 줄 번호가 바뀌지 않는다
     for (int row : rows) board_.removeLine(row);
-    board_.settle();
 }
 
 void Playfield::spawnNext(int giantChance)
