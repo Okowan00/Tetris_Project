@@ -1,4 +1,5 @@
 ﻿#include "story/StoryScript.h"
+#include "platform/ResourcePath.h"
 
 #include <fstream>
 #include <sstream>
@@ -26,7 +27,7 @@ namespace
     std::vector<StoryLine> loadStoryFile(const std::string& filename)
     {
         std::vector<StoryLine> lines;
-        std::ifstream file(filename);
+        std::ifstream file(resourcePath("story/" + filename));
 
         if (!file.is_open())
         {
@@ -38,25 +39,25 @@ namespace
         }
 
         std::string line;
+        Color color = Color::Gray;
 
         while (std::getline(file, line))
         {
-            Color color = Color::Gray;
+            // 파일 맨 앞의 BOM(보이지 않는 문자) 제거
+            if (line.rfind("\xEF\xBB\xBF", 0) == 0) line.erase(0, 3);
 
-            // [Color] 태그 확인
-            if (!line.empty() && line[0] == '[')
+            // Windows 줄바꿈(\r) 제거
+            if (!line.empty() && line.back() == '\r') line.pop_back();
+
+            // 색 태그 처리
+            size_t endTag = line.find(']');
+            if (!line.empty() && line[0] == '[' && endTag != std::string::npos)
             {
-                std::size_t endTag = line.find(']');
+                color = parseColor(line.substr(1, endTag - 1));
+                line = line.substr(endTag + 1);
 
-                if (endTag != std::string::npos)
-                {
-                    std::string colorName =
-                        line.substr(1, endTag - 1);
-
-                    color = parseColor(colorName);
-
-                    line = line.substr(endTag + 1);
-                }
+                // 태그 뒤 공백 하나 제거
+                if (!line.empty() && line[0] == ' ') line.erase(0, 1);
             }
 
             lines.push_back({ line, color });
@@ -172,6 +173,7 @@ std::vector<StoryLine> StoryScript::roomCleared(
     const RoomData& room,
     const std::optional<std::string>& nextRoomTitle) const
 {
+    if (!nextRoomTitle) return loadStoryFile("room_cleared_last.txt");
     auto lines = loadStoryFile("room_cleared.txt");
 
     replaceInLines(lines, "{ROOM_TITLE}", room.title);
