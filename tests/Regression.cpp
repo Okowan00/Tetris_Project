@@ -1,4 +1,4 @@
-#include <iostream>
+﻿#include <iostream>
 #include <cstddef>
 #include <iterator>
 #include <optional>
@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 #include "core/Playfield.h"
+#include "platform/Input.h"
 #include "core/Rules.h"
 #include "common/GameError.h"
 #include "curse/CurseBook.h"
@@ -394,6 +395,17 @@ void testRoomPlay()
 
 } // namespace
 
+void testHangulKeys()
+{
+    check(keysFromHangul(U'\u314E') == "g", "Hangul jamo maps to same-position key");   // ㅎ
+    check(keysFromHangul(U'\u3154') == "p", "Hangul vowel maps to pause key");          // ㅔ
+    check(keysFromHangul(U'\u315B') == "y" && keysFromHangul(U'\u315C') == "n",
+          "Hangul vowels map to y/n keys");                                              // ㅛ ㅜ
+    check(keysFromHangul(U'\uD558') == "gk", "Hangul syllable decomposes into keys");    // 하
+    check(keysFromHangul(U'\uB2ED') == "ekfr", "Hangul syllable with double final");     // 닭
+    check(keysFromHangul(U'A').empty(), "Non-Hangul yields no keys");
+}
+
 int main()
 {
     try {
@@ -406,6 +418,7 @@ int main()
         testAnimation();
         testSpriteEffects();
         testRoomPlay();
+        testHangulKeys();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

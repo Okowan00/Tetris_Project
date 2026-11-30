@@ -20,6 +20,7 @@ public:
 
 private:
     std::string buffer_;   // 한 프레임 출력을 모아 두었다가 flush에서 한 번에 출력
+    std::string pending_;  // 한글 글자 하나를 영문 키로 바꿨을 때 아직 넘겨주지 않은 키들
 };
 
 #endif

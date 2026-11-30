@@ -19,6 +19,7 @@ public:
 
 private:
     void* out_;   // HANDLE (헤더에 windows.h를 넣지 않으려고 void*로 보관)
+    std::string pending_;  // 한글 글자 하나를 영문 키로 바꿨을 때 아직 넘겨주지 않은 키들
 };
 
 #endif
