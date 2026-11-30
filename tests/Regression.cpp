@@ -12,6 +12,7 @@
 #include "curse/CurseBook.h"
 #include "scene/Animation.h"
 #include "scene/CurseBorder.h"
+#include "scene/FinalAttackScene.h"
 #include "scene/RoomPlay.h"
 #include "scene/RoomProgress.h"
 #include "scene/PlayScene.h"
@@ -131,6 +132,16 @@ void testLineClear()
                   "Rows above clear descend and other cells become empty");
         }
     }
+
+    // A floating horizontal I falls all the way down after settle().
+    Board board;
+    Tetromino floating(0);
+    check(board.merge(floating.moved(1 - floating.x(), 5 - floating.y())), "Place floating I");
+    board.settle();
+    for (int col = 1; col <= 4; ++col) {
+        check(board.at(5, col) == CellType::Empty &&
+                  board.at(Board::kPlayRows - 1, col) == CellType::Block, "Floating cells fall to floor");
+    }
 }
 
 Rules rulesFor(const Curse& curse)
@@ -142,8 +153,9 @@ Rules rulesFor(const Curse& curse)
 
 template <typename T>
 void testTimedRule(int room, double period, double duration, T Rules::*member, T activeValue,
-                   bool endsOnLock = false)
+                   bool endsOnLock = false, bool waitAfterEnd = false)
 {
+    const double second = waitAfterEnd ? 2 * period + duration : 2 * period;   // 두 번째 발동 시각
     auto curse = CurseBook::create(room);
     Playfield field(42, 99);
     const T defaultValue = Rules{}.*member;
@@ -158,9 +170,10 @@ void testTimedRule(int room, double period, double duration, T Rules::*member, T
           "Expected rule state after lock");
     check(!curse->update(period + duration, field) && !curse->isAlert() &&
               rulesFor(*curse).*member == defaultValue, "Timed rule expires");
-    check(curse->update(2 * period, field) && rulesFor(*curse).*member == activeValue,
+    check(!curse->update(second - 0.01, field), "Timed rule waits a full period");
+    check(curse->update(second, field) && rulesFor(*curse).*member == activeValue,
           "Timed rule reactivates");
-    check(!curse->update(2 * period + duration, field) &&
+    check(!curse->update(second + duration, field) &&
               rulesFor(*curse).*member == defaultValue, "Timed rule expires without a lock");
 }
 
@@ -179,7 +192,7 @@ void testCurses()
     testTimedRule(2, 10.0, 4.0, &Rules::gravityScale, 2.0);
     testTimedRule(4, 12.0, 5.0, &Rules::showNext, false);
     testTimedRule(5, 12.0, 4.0, &Rules::invertHorizontal, true);
-    testTimedRule(10, 12.0, 4.0, &Rules::showBoard, false);
+    testTimedRule(10, 12.0, 4.0, &Rules::showBoard, false, false, true);
 
     Playfield shoveField(42, 99);
     auto shove = CurseBook::create(3);
@@ -440,6 +453,34 @@ void testRoomPlay(std::chrono::seconds playTime, bool paused, int stageNumber)
           "HUD shows when magic has expired");
 }
 
+void testCascadeMagicDeadline()
+{
+    class DelayedClearAudio final : public Audio {
+        void play(Sound sound) noexcept override
+        {
+            if (sound == Sound::LineClear) ScriptedConsole::now += 1s;
+        }
+        void setMusic(bool) noexcept override {}
+    } audio;
+
+    RoomData room{1, "", Chapter::Rising, 2, 10, 99, Color::Gray, ""};
+    ScriptedConsole console;
+    console.events = {{std::nullopt}};
+    // The last I fills one row, then settling forms the second row.
+    const std::vector<int> columns{2, 9, 8, 1, 5, 5, 9, 1};
+    for (std::size_t i = 0; i < columns.size(); ++i) {
+        const int column = columns[i];
+        for (int x = 5; x != column; x += column < 5 ? -1 : 1) {
+            console.events.push_back({Input{column < 5 ? Key::Left : Key::Right}});
+        }
+        console.events.push_back({Input{Key::Space}, i + 1 == columns.size() ? 180s : 0s});
+    }
+    int score = 0;
+    RoomPlay play(console, audio, room, 42, score, &ScriptedConsole::readClock);
+    check(play.run() == RoomPlay::Outcome::Cleared && score == 200 && play.earnedMagic(),
+          "Cascade counts each clear once and awards magic at the locking deadline");
+}
+
 void testRetryAndNewGame()
 {
     ScriptedConsole failed;
@@ -532,7 +573,19 @@ void testRoomClearScene(int roomNumber, bool earnedMagic, const std::string& exp
     RoomClearScene cleared(roomNumber, earnedMagic);
     const auto next = cleared.run(context);
     if (castle.isLastRoom(roomNumber)) {
-        check(dynamic_cast<EndingScene*>(next.get()) != nullptr, "Last clear leads to ending");
+        check(dynamic_cast<FinalAttackScene*>(next.get()) != nullptr, "Last clear leads to final attack");
+        for (const auto& events : {std::vector<ScriptedConsole::Event>{},
+                                   std::vector<ScriptedConsole::Event>{
+                                       {std::nullopt}, {Input{Key::Enter}}, {std::nullopt}}}) {
+            ScriptedConsole attackConsole;
+            attackConsole.events = events;
+            GameContext attackContext{attackConsole, audio, castle, script, std::mt19937{42}};
+            attackContext.magic.acquire(10);
+            if (!events.empty()) attackContext.magic.acquire(1);
+            const auto ending = next->run(attackContext);
+            check(dynamic_cast<EndingScene*>(ending.get()) != nullptr,
+                  "Final attack leads to the ending with or without attack sprites to play");
+        }
     } else {
         check(dynamic_cast<RoomEntryScene*>(next.get()) != nullptr, "Clear leads to next room");
     }
@@ -558,6 +611,7 @@ int main()
         testRoomPlay(180s, true, 1);
         testRoomPlay(181s, false, 1);
         testRoomPlay(181s, false, 8);
+        testCascadeMagicDeadline();
         testRetryAndNewGame();
         testStageRestart();
         testRestartCancellation();

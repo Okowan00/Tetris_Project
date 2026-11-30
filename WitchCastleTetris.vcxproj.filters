@@ -78,6 +78,9 @@
     <ClCompile Include="src\scene\PixelCanvas.cpp">
       <Filter></Filter>
     </ClCompile>
+    <ClCompile Include="src\scene\FinalAttackScene.cpp">
+      <Filter></Filter>
+    </ClCompile>
     <ClCompile Include="src\scene\RoomEntryScene.cpp">
       <Filter></Filter>
     </ClCompile>
@@ -195,6 +198,9 @@
       <Filter></Filter>
     </ClInclude>
     <ClInclude Include="src\scene\PixelCanvas.h">
+      <Filter></Filter>
+    </ClInclude>
+    <ClInclude Include="src\scene\FinalAttackScene.h">
       <Filter></Filter>
     </ClInclude>
     <ClInclude Include="src\scene\RoomEntryScene.h">

@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include <string>
 #include "platform/Audio.h"
 #include "platform/Console.h"
 #include "story/Castle.h"
@@ -10,6 +11,7 @@ class Game {
 public:
     Game(Console& console, Audio& audio);
     void run();
+    void runAttackDemo(const std::string& powers);   // "101100000" 같은 힘 배열로 마지막 연출만 보기 (확인용)
 
 private:
     Console& console_;

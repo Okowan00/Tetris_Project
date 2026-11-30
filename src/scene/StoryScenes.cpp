@@ -4,6 +4,7 @@
 #include "curse/CurseBook.h"
 #include "platform/TextUtil.h"
 #include "scene/Characters.h"
+#include "scene/FinalAttackScene.h"
 #include "scene/PlayScene.h"
 #include "scene/RoomEntryScene.h"
 #include "scene/StoryView.h"
@@ -153,7 +154,7 @@ std::unique_ptr<Scene> RoomClearScene::run(GameContext& context)
     view.footer(last ? "아무 키나 누르세요" : "아무 키나 누르면 다음 방으로");
     view.waitKey();
 
-    if (last) return std::make_unique<EndingScene>();
+    if (last) return std::make_unique<FinalAttackScene>();
     return std::make_unique<RoomEntryScene>(roomNumber_ + 1);
 }
 

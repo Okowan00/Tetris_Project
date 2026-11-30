@@ -7,6 +7,8 @@
 #include "story/PrinceMagic.h"
 #include "story/StoryScript.h"
 
+constexpr int kAttackRooms = 9;  // 마지막 연출에 공격 스프라이트가 있는 방은 1~9번이다.
+
 // 여러 장면이 함께 쓰는 것들. Game이 소유하고 장면에는 참조로 빌려준다.
 struct GameContext {
     Console& console;

@@ -3,6 +3,7 @@
 #include <random>
 #include "scene/Characters.h"
 #include "scene/DoorArt.h"
+#include "scene/FinalAttackScene.h"
 #include "scene/Scene.h"
 #include "scene/StoryScenes.h"
 
@@ -22,4 +23,14 @@ void Game::run()
     while (scene) {
         scene = scene->run(context);
     }
+}
+
+void Game::runAttackDemo(const std::string& powers)
+{
+    GameContext context{ console_, audio_, castle_, script_, std::mt19937{ std::random_device{}() } };
+    for (std::size_t i = 0; i < static_cast<std::size_t>(kAttackRooms) && i < powers.size(); ++i) {
+        if (powers[i] == '1') context.magic.acquire(static_cast<int>(i) + 1);
+    }
+
+    FinalAttackScene().run(context);   // 공격 연출만 보고 끝낸다 (이어지는 엔딩 장면은 건너뜀)
 }

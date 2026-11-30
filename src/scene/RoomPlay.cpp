@@ -80,7 +80,7 @@ RoomPlay::Outcome RoomPlay::run()
         // 3. 자동 낙하 (원본: i % speed == 0 일 때 한 칸)
         fallMs_ += dt * 1000.0 * rules.gravityScale;
         const double interval = room_.speedTicks * static_cast<double>(kTickMs);
-        while (fallMs_ >= interval && !field_.isToppedOut()) {
+        while (fallMs_ >= interval && !field_.isToppedOut() && !progress_.isCleared()) {
             fallMs_ -= interval;
             fall(rules);
         }
@@ -141,7 +141,7 @@ std::optional<RoomPlay::Outcome> RoomPlay::handleInput(const Rules& rules, Clock
         default:
             break;
         }
-        if (field_.isToppedOut() || progress_.isCleared()) break;
+        if (field_.isToppedOut() || progress_.isCleared()) break;   // 클리어 뒤 남은 키로 다음 블록이 움직이지 않게
     }
     return std::nullopt;
 }
@@ -165,20 +165,25 @@ void RoomPlay::lockPiece(const Rules& rules)
     if (result.fullRows.empty()) {
         audio_.play(Sound::Lock);
     } else {
-        const int clearedLines = static_cast<int>(result.fullRows.size());
-        // 목표를 채운 블록이 고정된 순간에 마법 타이머를 멈춘다.
-        if (!progress_.isCleared() && progress_.lines() + clearedLines >= progress_.targetLines()) {
-            magicTimer_.pause(magicNow_());
-        }
+        const auto lockedAt = magicNow_();
         audio_.play(Sound::LineClear);
-        if (rules.showBoard) {   // 암전 중에는 지워지는 줄도 보여 주지 않음
-            render(rules);
-            view_.animateLineClear(result.fullRows);
+        // 블록이 끝까지 떨어지면서 새로 꽉 찬 줄이 생기면 연쇄로 지운다
+        for (auto rows = result.fullRows; !rows.empty(); rows = field_.board().fullLines()) {
+            const int clearedLines = static_cast<int>(rows.size());
+            // 연쇄로 목표를 채워도 연출이 시작되기 전의 고정 시각을 사용한다.
+            if (!progress_.isCleared() && progress_.lines() + clearedLines >= progress_.targetLines()) {
+                magicTimer_.pause(lockedAt);
+            }
+            if (rules.showBoard) {   // 암전 중에는 지워지는 줄도 보여 주지 않음
+                render(rules);
+                view_.animateLineClear(rows);
+            }
+            field_.clearRows(rows);
+            progress_.recordClearedLines(clearedLines);
         }
-        field_.clearRows(result.fullRows);
-        progress_.recordClearedLines(clearedLines);
     }
 
+    if (progress_.isCleared()) return;
     if (curse_->onLock(field_)) audio_.play(Sound::CurseStart);
     field_.spawnNext(rules.giantPieceChance);
 }

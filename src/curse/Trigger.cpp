@@ -3,8 +3,8 @@
 #include <cstdio>
 #include "common/GameError.h"
 
-PeriodicTrigger::PeriodicTrigger(double period, double duration, bool endsOnLock)
-    : period_(period), duration_(duration), endsOnLock_(endsOnLock), nextStart_(period)
+PeriodicTrigger::PeriodicTrigger(double period, double duration, bool endsOnLock, bool waitAfterEnd)
+    : period_(period), duration_(duration), endsOnLock_(endsOnLock), waitAfterEnd_(waitAfterEnd), nextStart_(period)
 {
     if (period <= 0.0 || duration < 0.0 || duration > period) {
         throw ConfigError("PeriodicTrigger: 주기는 0보다 크고, 지속 시간은 0 이상 주기 이하여야 합니다.");
@@ -19,7 +19,7 @@ bool PeriodicTrigger::update(double elapsed)
     if (now_ >= nextStart_) {
         active_ = true;
         activeUntil_ = nextStart_ + duration_;
-        nextStart_ += period_;
+        nextStart_ = (waitAfterEnd_ ? activeUntil_ : nextStart_) + period_;
         return true;
     }
     return false;
