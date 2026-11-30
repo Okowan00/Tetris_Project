@@ -75,7 +75,7 @@ tools/       make_graph.py (소스 → 그래프 생성)
 | 7 돌 | 거인의 조각 | `PassiveTrigger` | `GiantPieceEffect(25)` | 10 |
 | 8 시간 | 시한 저주 | `PassiveTrigger` | `TimeLimitEffect(120)` | 10 |
 | 9 심연 | 침식 | `PeriodicTrigger(20, 0)` | `GarbageRowEffect` | 10 |
-| 10 마녀 | 암전 | `PeriodicTrigger(12, 4)` | `BlackoutEffect` | 12 |
+| 10 마녀 | 암전 | `PeriodicTrigger(12, 4, 대기는 암전 후부터)` | `BlackoutEffect` | 12 |
 
 방 데이터(목표 줄, 낙하 속도, 테마 색, 마녀 대사)는 `src/story/Castle.cpp`, 이야기 문장은 `src/story/StoryScript.cpp`에서 고친다.
 

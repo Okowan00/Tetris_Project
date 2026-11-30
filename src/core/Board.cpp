@@ -75,6 +75,19 @@ void Board::removeLine(int row)
     for (int c = kFirstCol; c <= kLastCol; ++c) cells_[0][c] = CellType::Empty;
 }
 
+void Board::settle()
+{
+    for (int c = kFirstCol; c <= kLastCol; ++c) {
+        int dst = kPlayRows - 1;   // 다음으로 채울 가장 아래 칸
+        for (int r = kPlayRows - 1; r >= 0; --r) {
+            if (cells_[r][c] == CellType::Empty) continue;
+            const CellType t = cells_[r][c];
+            cells_[r][c] = CellType::Empty;
+            cells_[dst--][c] = t;
+        }
+    }
+}
+
 bool Board::pushGarbageRow(std::mt19937& rng)
 {
     bool overflow = false;

@@ -127,6 +127,16 @@ void testLineClear()
                   "Rows above clear descend and other cells become empty");
         }
     }
+
+    // A floating horizontal I falls all the way down after settle().
+    Board board;
+    Tetromino floating(0);
+    check(board.merge(floating.moved(1 - floating.x(), 5 - floating.y())), "Place floating I");
+    board.settle();
+    for (int col = 1; col <= 4; ++col) {
+        check(board.at(5, col) == CellType::Empty &&
+                  board.at(Board::kPlayRows - 1, col) == CellType::Block, "Floating cells fall to floor");
+    }
 }
 
 Rules rulesFor(const Curse& curse)
@@ -138,8 +148,9 @@ Rules rulesFor(const Curse& curse)
 
 template <typename T>
 void testTimedRule(int room, double period, double duration, T Rules::*member, T activeValue,
-                   bool endsOnLock = false)
+                   bool endsOnLock = false, bool waitAfterEnd = false)
 {
+    const double second = waitAfterEnd ? 2 * period + duration : 2 * period;   // 두 번째 발동 시각
     auto curse = CurseBook::create(room);
     Playfield field(42, 99);
     const T defaultValue = Rules{}.*member;
@@ -154,9 +165,10 @@ void testTimedRule(int room, double period, double duration, T Rules::*member, T
           "Expected rule state after lock");
     check(!curse->update(period + duration, field) && !curse->isAlert() &&
               rulesFor(*curse).*member == defaultValue, "Timed rule expires");
-    check(curse->update(2 * period, field) && rulesFor(*curse).*member == activeValue,
+    check(!curse->update(second - 0.01, field), "Timed rule waits a full period");
+    check(curse->update(second, field) && rulesFor(*curse).*member == activeValue,
           "Timed rule reactivates");
-    check(!curse->update(2 * period + duration, field) &&
+    check(!curse->update(second + duration, field) &&
               rulesFor(*curse).*member == defaultValue, "Timed rule expires without a lock");
 }
 
@@ -175,7 +187,7 @@ void testCurses()
     testTimedRule(2, 10.0, 4.0, &Rules::gravityScale, 2.0);
     testTimedRule(4, 12.0, 5.0, &Rules::showNext, false);
     testTimedRule(5, 12.0, 4.0, &Rules::invertHorizontal, true);
-    testTimedRule(10, 12.0, 4.0, &Rules::showBoard, false);
+    testTimedRule(10, 12.0, 4.0, &Rules::showBoard, false, false, true);
 
     Playfield shoveField(42, 99);
     auto shove = CurseBook::create(3);
