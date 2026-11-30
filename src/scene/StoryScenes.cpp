@@ -4,6 +4,7 @@
 #include "curse/CurseBook.h"
 #include "platform/TextUtil.h"
 #include "scene/Characters.h"
+#include "scene/FinalAttackScene.h"
 #include "scene/PlayScene.h"
 #include "scene/RoomEntryScene.h"
 #include "scene/StoryView.h"
@@ -52,6 +53,7 @@ std::unique_ptr<Scene> TitleScene::run(GameContext& context)
         const Input in = view.waitKey(cast);
         if (isChar(in, '1') || in.key == Key::Enter) {
             context.score = 0;
+            context.magic.reset();
             return std::make_unique<PrologueScene>();
         }
         if (isChar(in, '2')) return std::make_unique<RoomSelectScene>();
@@ -83,6 +85,7 @@ std::unique_ptr<Scene> RoomSelectScene::run(GameContext& context)
         int n = (in.ch == '0') ? 10 : in.ch - '0';
         if (n >= 1 && n <= count) {
             context.score = 0;
+            context.magic.reset();
             return std::make_unique<RoomEntryScene>(n);
         }
     }
@@ -145,10 +148,13 @@ std::unique_ptr<Scene> RoomClearScene::run(GameContext& context)
     StoryView view(context.console);
     view.beginPage(room.themeColor);
     view.typeLines(7, context.script.roomCleared(room, nextTitle));
+    view.printCentered(15, earnedMagic_ ? room.magicName + " 마법을 획득하였습니다."
+                                        : "마법 획득 실패 (시간 초과)",
+                       earnedMagic_ ? Color::SkyBlue : Color::Red);
     view.footer(last ? "아무 키나 누르세요" : "아무 키나 누르면 다음 방으로");
     view.waitKey();
 
-    if (last) return std::make_unique<EndingScene>();
+    if (last) return std::make_unique<FinalAttackScene>();
     return std::make_unique<RoomEntryScene>(roomNumber_ + 1);
 }
 

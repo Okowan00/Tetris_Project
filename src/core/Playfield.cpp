@@ -43,6 +43,8 @@ LockResult Playfield::lock()
         result.toppedOut = true;
         return result;
     }
+    // 이미 판에 합쳐졌으니 화면 밖으로 치워 둔다 (줄이 내려갈 때 옛 자리에 잔상이 남지 않게)
+    piece_.resetPosition();
     result.fullRows = board_.fullLines();
     return result;
 }

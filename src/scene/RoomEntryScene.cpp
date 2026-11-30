@@ -2,7 +2,6 @@
 #include <algorithm>
 #include <chrono>
 #include <string>
-#include "scene/Banner.h"
 #include "scene/Characters.h"
 #include "scene/DoorArt.h"
 #include "scene/PixelCanvas.h"
@@ -13,7 +12,7 @@ namespace {
 constexpr int kCanvasX = 4;
 constexpr int kCanvasWidth = 72;
 constexpr int kMaxRows = 32;
-constexpr int kHeaderRows = banner::kRows + 1;   // 방 이름 띠 + 빈 줄
+constexpr int kHeaderRows = StoryView::kBannerRows + 1;
 constexpr int kTickMs = 15;
 
 // 장면 시간표 (초)
@@ -71,7 +70,6 @@ private:
         return std::max(to, from - static_cast<int>(seconds / kStepSeconds) * kStepPixels);
     }
 };
-
 } // namespace
 
 std::unique_ptr<Scene> RoomEntryScene::run(GameContext& context)
@@ -88,7 +86,7 @@ std::unique_ptr<Scene> RoomEntryScene::run(GameContext& context)
 
     const int rows = std::min(console.rows() - kHeaderRows, kMaxRows);
     PixelCanvas canvas(console, kCanvasX, kHeaderRows, kCanvasWidth, rows);
-    banner::draw(console, 0, banner::roomTitle(room.number, room.title), room.themeColor);
+    StoryView(console).banner(room);
 
     const int doorX = (canvas.width() - door.width()) / 2;
     const int pathX = (canvas.width() - door.path().width()) / 2;

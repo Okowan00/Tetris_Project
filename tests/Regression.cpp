@@ -1,6 +1,6 @@
 ﻿#include <iostream>
+#include <chrono>
 #include <cstddef>
-#include <iterator>
 #include <optional>
 #include <random>
 #include <stdexcept>
@@ -13,8 +13,13 @@
 #include "curse/CurseBook.h"
 #include "scene/Animation.h"
 #include "scene/CurseBorder.h"
+#include "scene/FinalAttackScene.h"
 #include "scene/RoomPlay.h"
 #include "scene/RoomProgress.h"
+#include "scene/PlayScene.h"
+#include "scene/RoomEntryScene.h"
+#include "scene/StoryScenes.h"
+#include "scene/StoryView.h"
 
 namespace {
 
@@ -128,6 +133,16 @@ void testLineClear()
                   "Rows above clear descend and other cells become empty");
         }
     }
+
+    // A floating horizontal I above a cleared row moves down by exactly one row, not to the floor.
+    Board board;
+    Tetromino floating(0);
+    check(board.merge(floating.moved(1 - floating.x(), 5 - floating.y())), "Place floating I");
+    board.removeLine(Board::kPlayRows - 1);
+    for (int col = 1; col <= 4; ++col) {
+        check(board.at(5, col) == CellType::Empty && board.at(6, col) == CellType::Block &&
+                  board.at(Board::kPlayRows - 1, col) == CellType::Empty, "Floating cells drop one row only");
+    }
 }
 
 Rules rulesFor(const Curse& curse)
@@ -139,8 +154,9 @@ Rules rulesFor(const Curse& curse)
 
 template <typename T>
 void testTimedRule(int room, double period, double duration, T Rules::*member, T activeValue,
-                   bool endsOnLock = false)
+                   bool endsOnLock = false, bool waitAfterEnd = false)
 {
+    const double second = waitAfterEnd ? 2 * period + duration : 2 * period;   // 두 번째 발동 시각
     auto curse = CurseBook::create(room);
     Playfield field(42, 99);
     const T defaultValue = Rules{}.*member;
@@ -155,9 +171,10 @@ void testTimedRule(int room, double period, double duration, T Rules::*member, T
           "Expected rule state after lock");
     check(!curse->update(period + duration, field) && !curse->isAlert() &&
               rulesFor(*curse).*member == defaultValue, "Timed rule expires");
-    check(curse->update(2 * period, field) && rulesFor(*curse).*member == activeValue,
+    check(!curse->update(second - 0.01, field), "Timed rule waits a full period");
+    check(curse->update(second, field) && rulesFor(*curse).*member == activeValue,
           "Timed rule reactivates");
-    check(!curse->update(2 * period + duration, field) &&
+    check(!curse->update(second + duration, field) &&
               rulesFor(*curse).*member == defaultValue, "Timed rule expires without a lock");
 }
 
@@ -176,7 +193,7 @@ void testCurses()
     testTimedRule(2, 10.0, 4.0, &Rules::gravityScale, 2.0);
     testTimedRule(4, 12.0, 5.0, &Rules::showNext, false);
     testTimedRule(5, 12.0, 4.0, &Rules::invertHorizontal, true);
-    testTimedRule(10, 12.0, 4.0, &Rules::showBoard, false);
+    testTimedRule(10, 12.0, 4.0, &Rules::showBoard, false, false, true);
 
     Playfield shoveField(42, 99);
     auto shove = CurseBook::create(3);
@@ -310,8 +327,55 @@ void testAnimation()
     }, "Mismatched frame sizes");
 }
 
+using namespace std::chrono_literals;
+
+void testMagicTimer()
+{
+    const MagicTimer::Clock::time_point start{};
+    MagicTimer timer;
+    timer.start(start);
+    check(timer.remainingSeconds(start) == 180, "Magic countdown starts at 03:00");
+    check(!timer.isExpired(start + 179s) && timer.remainingSeconds(start + 179s) == 1,
+          "179 seconds stays eligible");
+    check(!timer.isExpired(start + 180s) && timer.remainingSeconds(start + 180s) == 0,
+          "Exactly 180 seconds stays eligible");
+    check(timer.isExpired(start + 180s + MagicTimer::Clock::duration{1}),
+          "Any time over 180 seconds expires");
+    timer.pause(start + 100s);
+    check(timer.remainingSeconds(start + 500s) == 80, "Paused time is excluded");
+    timer.resume(start + 500s);
+    check(!timer.isExpired(start + 580s) && timer.isExpired(start + 581s),
+          "Resumed timer keeps the time played");
+    timer.start(start + 600s);
+    check(timer.remainingSeconds(start + 600s) == 180, "New attempt resets countdown");
+}
+
+void testPrinceMagic()
+{
+    PrinceMagic magic;
+    check(magic.count() == 0 && magic.acquiredStages().empty(), "Empty collection");
+    for (const int stage : {5, 2, 1, 2, 0, 11}) magic.acquire(stage);
+    check(magic.has(5) && !magic.has(3) && magic.count() == 3 &&
+              magic.acquiredStages() == std::vector<int>{1, 2, 5}, "Unique sorted stage IDs");
+    for (int stage = 10; stage >= 1; --stage) magic.acquire(stage);
+    check(magic.count() == 10 &&
+              magic.acquiredStages() == std::vector<int>{1, 2, 3, 4, 5, 6, 7, 8, 9, 10},
+          "All ten stages can be recorded");
+    magic.reset();
+    check(magic.count() == 0 && !magic.has(5) && magic.acquiredStages().empty(), "Reset magic");
+}
+
 class ScriptedConsole final : public Console {
 public:
+    struct Event {
+        std::optional<Input> input;
+        std::chrono::seconds advance{};
+    };
+
+    std::vector<Event> events;
+    inline static MagicTimer::Clock::time_point now{};
+    static MagicTimer::Clock::time_point readClock() { return now; }
+
     void moveTo(int x, int y) override
     {
         x_ = x;
@@ -321,34 +385,30 @@ public:
     void clear() override {}
     void write(const std::string& text) override
     {
+        if (y_ == 15 && x_ == StoryView::centerX(text)) clearResult = text;
         if (x_ != PlayView::kPanelX) return;
         if (y_ == 13) lineHud = text;
         if (y_ == 14) scoreHud = text;
+        if (y_ == 16) magicHud.push_back(text);
     }
 
     std::optional<Input> pollKey() override
     {
-        // The first read ends drainKeys, the next reads feed the game loop.
-        static constexpr Key script[] = {
-            Key::Left, Key::Left, Key::Left, Key::Left, Key::Space, Key::Space,
-            Key::Right, Key::Right, Key::Right, Key::Right, Key::Space
-        };
-        if (draining_) {
-            draining_ = false;
-            return std::nullopt;
-        }
-        if (next_ == std::size(script)) return std::nullopt;
-        return Input{script[next_++]};
+        if (next_ == events.size()) throw std::runtime_error("Unexpected input poll");
+        const auto& event = events[next_++];
+        now += event.advance;
+        return event.input;
     }
 
     std::string lineHud;
     std::string scoreHud;
+    std::string clearResult;
+    std::vector<std::string> magicHud;
 
 private:
     int x_ = 0;
     int y_ = 0;
     std::size_t next_ = 0;
-    bool draining_ = true;
 };
 
 void testSpriteEffects()
@@ -377,20 +437,187 @@ void testSpriteEffects()
               gray.colorAt(1, 2) == Color::White, "Dark colors stay darker than bright colors");
 }
 
-void testRoomPlay()
+void appendClearInputs(ScriptedConsole& console)
+{
+    for (const auto key : {Key::Left, Key::Left, Key::Left, Key::Left, Key::Space, Key::Space,
+                           Key::Right, Key::Right, Key::Right, Key::Right, Key::Space}) {
+        console.events.push_back({Input{key}});
+    }
+    console.events.push_back({std::nullopt});
+}
+
+void testRoomPlay(std::chrono::seconds playTime, bool paused, int stageNumber)
 {
     RoomData room;
-    room.number = 1;
+    room.number = stageNumber;
     room.targetLines = 1;
     room.speedTicks = 10;
     room.stickRate = 99;
     ScriptedConsole console;
+    // Setup delay is consumed by drainKeys. The next poll yields a live frame.
+    console.events = {{std::nullopt, 300s}, {std::nullopt}};
+    if (paused) {
+        console.events.push_back({Input{Key::Char, 'p'}, 60s});
+        console.events.push_back({Input{Key::Escape}, 500s});
+        console.events.push_back({Input{Key::Char, 'n'}, 500s});
+        playTime -= 60s;
+    }
+    console.events.push_back({std::nullopt, playTime});
+    appendClearInputs(console);
     SilentAudio audio;
     int score = 250;
-    RoomPlay play(console, audio, room, 42, score);
-    check(play.run() == RoomPlay::Outcome::Cleared && score == 350, "Room clears and adds score");
+    RoomPlay play(console, audio, room, 42, score, &ScriptedConsole::readClock);
+    const int expectedScore = 350 + (stageNumber - 1) * 10;
+    check(play.run() == RoomPlay::Outcome::Cleared && score == expectedScore,
+          "Room still clears and adds score after the magic countdown");
+    const bool eligible = playTime + (paused ? 60s : 0s) <= 180s;
+    check(play.earnedMagic() == eligible, "Room awards magic at the inclusive deadline");
     check(console.lineHud.find("1 / 1") != std::string::npos &&
-              console.scoreHud.find("350") != std::string::npos, "Final HUD shows progress");
+              console.scoreHud.find(std::to_string(expectedScore)) != std::string::npos,
+          "Final HUD shows progress");
+    check(console.magicHud.front().find("03:00") != std::string::npos, "Fresh attempt HUD");
+    check((console.magicHud.back().find("마법 획득 불가") == std::string::npos) == eligible,
+          "HUD shows when magic has expired");
+}
+
+void testLockMagicDeadline()
+{
+    class DelayedClearAudio final : public Audio {
+        void play(Sound sound) noexcept override
+        {
+            if (sound == Sound::LineClear) ScriptedConsole::now += 1s;
+        }
+        void setMusic(bool) noexcept override {}
+    } audio;
+
+    RoomData room{1, "", Chapter::Rising, 1, 10, 99, Color::Gray, ""};
+    ScriptedConsole console;
+    console.events = {{std::nullopt}};
+    // The last I fills one row at the deadline; the clear animation then pushes the clock past it.
+    const std::vector<int> columns{2, 9, 8, 1, 5, 5, 9, 1};
+    for (std::size_t i = 0; i < columns.size(); ++i) {
+        const int column = columns[i];
+        for (int x = 5; x != column; x += column < 5 ? -1 : 1) {
+            console.events.push_back({Input{column < 5 ? Key::Left : Key::Right}});
+        }
+        console.events.push_back({Input{Key::Space}, i + 1 == columns.size() ? 180s : 0s});
+    }
+    int score = 0;
+    RoomPlay play(console, audio, room, 42, score, &ScriptedConsole::readClock);
+    check(play.run() == RoomPlay::Outcome::Cleared && score == 100 && play.earnedMagic(),
+          "Magic deadline uses the lock time, not the end of the clear animation");
+}
+
+void testRetryAndNewGame()
+{
+    ScriptedConsole failed;
+    failed.events = {{std::nullopt}, {std::nullopt, 181s}};
+    for (int i = 0; i < 24; ++i) failed.events.push_back({Input{Key::Space}});
+    SilentAudio audio;
+    RoomData room{1, "", Chapter::Rising, 1, 10, 99, Color::Gray, ""};
+    int score = 0;
+    RoomPlay attempt(failed, audio, room, 42, score, &ScriptedConsole::readClock);
+    check(attempt.run() == RoomPlay::Outcome::Failed && !attempt.earnedMagic(),
+          "An expired attempt can still top out");
+
+    const Castle castle;
+    const StoryScript script;
+    ScriptedConsole retryScreen;
+    retryScreen.events = {{std::nullopt}, {Input{Key::Other}}, {std::nullopt},
+                          {Input{Key::Char, 'r'}}};
+    GameContext context{retryScreen, audio, castle, script, std::mt19937{42}};
+    context.magic.acquire(2);
+    GameOverScene gameOver(1, attempt.failReason());
+    const auto retry = gameOver.run(context);
+    check(dynamic_cast<PlayScene*>(retry.get()) && context.magic.has(2),
+          "Retry returns to play and retains previous magic");
+    testRoomPlay(179s, false, 1);
+
+    ScriptedConsole newGame;
+    newGame.events = {{std::nullopt}, {Input{Key::Enter}}};
+    GameContext newGameContext{newGame, audio, castle, script, std::mt19937{42}};
+    newGameContext.magic = context.magic;
+    TitleScene title;
+    const auto prologue = title.run(newGameContext);
+    check(dynamic_cast<PrologueScene*>(prologue.get()) && newGameContext.magic.acquiredStages().empty(),
+          "Starting the story wipes previously acquired magic");
+}
+
+void testStageRestart()
+{
+    const Castle castle;
+    const StoryScript script;
+    SilentAudio audio;
+    ScriptedConsole console;
+    console.events = {{std::nullopt}, {Input{Key::Space}}, {Input{Key::Char, 'p'}},
+                      {Input{Key::Char, 'r'}}, {Input{Key::Char, 'y'}},
+                      {std::nullopt}, {std::nullopt},
+                      {Input{Key::Escape}}, {Input{Key::Char, 'y'}}};
+    GameContext context{console, audio, castle, script, std::mt19937{42}};
+    context.score = 250;
+    context.magic.acquire(1);
+    PlayScene stage(2);
+    const auto restart = stage.run(context);
+    check(dynamic_cast<PlayScene*>(restart.get()), "Confirmed restart goes straight to play");
+    const auto quit = restart->run(context);
+    check(dynamic_cast<TitleScene*>(quit.get()) && context.score == 250 && context.magic.has(1),
+          "Restart preserves score and magic from previous rooms");
+    check(console.magicHud.back().find("03:00") != std::string::npos &&
+              console.lineHud.find("0 / 6") != std::string::npos,
+          "Restart starts the same room with fresh progress and magic time");
+}
+
+void testRestartCancellation()
+{
+    RoomData room{1, "", Chapter::Rising, 1, 10, 99, Color::Gray, ""};
+    ScriptedConsole console;
+    console.events = {{std::nullopt}};
+    appendClearInputs(console);
+    // Leave the final block in play so these inputs must finish the original board.
+    console.events.pop_back();
+    console.events.pop_back();
+    console.events.push_back({Input{Key::Char, 'p'}, 179s});
+    console.events.push_back({Input{Key::Char, 'r'}, 500s});
+    console.events.push_back({Input{Key::Char, 'n'}, 500s});
+    console.events.push_back({Input{Key::Space}, 1s});
+
+    SilentAudio audio;
+    int score = 250;
+    RoomPlay play(console, audio, room, 42, score, &ScriptedConsole::readClock);
+    check(play.run() == RoomPlay::Outcome::Cleared && play.earnedMagic() && score == 350,
+          "Canceling restart preserves the board and excludes confirmation time");
+}
+
+void testRoomClearScene(int roomNumber, bool earnedMagic, const std::string& expectedMessage)
+{
+    const Castle castle;
+    const StoryScript script;
+    SilentAudio audio;
+    ScriptedConsole console;
+    console.events = {{std::nullopt}, {Input{Key::Other}}, {std::nullopt}, {Input{Key::Enter}}};
+    GameContext context{console, audio, castle, script, std::mt19937{42}};
+    context.magic.acquire(1);
+    RoomClearScene cleared(roomNumber, earnedMagic);
+    const auto next = cleared.run(context);
+    if (castle.isLastRoom(roomNumber)) {
+        check(dynamic_cast<FinalAttackScene*>(next.get()) != nullptr, "Last clear leads to final attack");
+        for (const auto& events : {std::vector<ScriptedConsole::Event>{},
+                                   std::vector<ScriptedConsole::Event>{
+                                       {std::nullopt}, {Input{Key::Enter}}, {std::nullopt}}}) {
+            ScriptedConsole attackConsole;
+            attackConsole.events = events;
+            GameContext attackContext{attackConsole, audio, castle, script, std::mt19937{42}};
+            attackContext.magic.acquire(10);
+            if (!events.empty()) attackContext.magic.acquire(1);
+            const auto ending = next->run(attackContext);
+            check(dynamic_cast<EndingScene*>(ending.get()) != nullptr,
+                  "Final attack leads to the ending with or without attack sprites to play");
+        }
+    } else {
+        check(dynamic_cast<RoomEntryScene*>(next.get()) != nullptr, "Clear leads to next room");
+    }
+    check(context.magic.has(1), "Clear screen retains previous magic");
+    check(console.clearResult == expectedMessage, "Clear screen displays this attempt's magic result");
 }
 
 } // namespace
@@ -417,7 +644,22 @@ int main()
         testCurseBorder();
         testAnimation();
         testSpriteEffects();
-        testRoomPlay();
+        testMagicTimer();
+        testPrinceMagic();
+        testRoomPlay(179s, false, 1);
+        testRoomPlay(180s, true, 1);
+        testRoomPlay(181s, false, 1);
+        testRoomPlay(181s, false, 8);
+        testLockMagicDeadline();
+        testRetryAndNewGame();
+        testStageRestart();
+        testRestartCancellation();
+        int roomNumber = 1;
+        for (const std::string name : {"얼음", "화염", "폭풍", "어둠", "거울", "독", "거대화", "시간", "심연", "암전"}) {
+            testRoomClearScene(roomNumber++, true, name + " 마법을 획득하였습니다.");
+        }
+        testRoomClearScene(2, false, "마법 획득 실패 (시간 초과)");
+        testRoomPlay(179s, false, 2);
         testHangulKeys();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

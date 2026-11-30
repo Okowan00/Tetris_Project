@@ -1,6 +1,8 @@
 ﻿#include "scene/StoryView.h"
 #include <chrono>
+#include <string>
 #include "platform/TextUtil.h"
+#include "scene/Banner.h"
 
 namespace {
 constexpr int kScreenWidth = 80;
@@ -11,6 +13,13 @@ constexpr int kFrameBottom = 22;
 constexpr int kTypeDelayMs = 18;
 constexpr int kAnimationTickMs = 15;
 } // namespace
+
+static_assert(StoryView::kBannerRows == banner::kRows, "StoryView와 banner의 띠 높이가 같아야 한다");
+
+void StoryView::banner(const RoomData& room)
+{
+    banner::draw(console_, 0, banner::roomTitle(room.number, room.title), room.themeColor);
+}
 
 StoryView::StoryView(Console& console)
     : console_(console)

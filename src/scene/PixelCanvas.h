@@ -14,7 +14,7 @@ public:
     int width() const { return width_; }
     int height() const { return height_; }
 
-    void clear();
+    void clear(Color color = Color::Black);   // 한 색으로 전부 칠한다
     void draw(const Sprite& sprite, int x, int y);   // 투명한 픽셀은 건너뛴다
     void present();
 

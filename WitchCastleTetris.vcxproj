@@ -89,6 +89,7 @@
     <ClCompile Include="src\scene\AnimationFile.cpp" />
     <ClCompile Include="src\scene\Characters.cpp" />
     <ClCompile Include="src\scene\DoorArt.cpp" />
+    <ClCompile Include="src\scene\FinalAttackScene.cpp" />
     <ClCompile Include="src\scene\PixelCanvas.cpp" />
     <ClCompile Include="src\scene\RoomEntryScene.cpp" />
     <ClCompile Include="src\scene\Banner.cpp" />
@@ -98,6 +99,8 @@
     <ClCompile Include="src\scene\CurseBorder.cpp" />
     <ClCompile Include="src\scene\RoomPlay.cpp" />
     <ClCompile Include="src\scene\RoomProgress.cpp" />
+    <ClCompile Include="src\scene\MagicTimer.cpp" />
+    <ClCompile Include="src\story\PrinceMagic.cpp" />
     <ClCompile Include="src\scene\StoryScenes.cpp" />
     <ClCompile Include="src\scene\StoryView.cpp" />
     <ClCompile Include="src\story\Castle.cpp" />
@@ -130,6 +133,7 @@
     <ClInclude Include="src\scene\AnimationFile.h" />
     <ClInclude Include="src\scene\Characters.h" />
     <ClInclude Include="src\scene\DoorArt.h" />
+    <ClInclude Include="src\scene\FinalAttackScene.h" />
     <ClInclude Include="src\scene\PixelCanvas.h" />
     <ClInclude Include="src\scene\RoomEntryScene.h" />
     <ClInclude Include="src\scene\Banner.h" />
@@ -139,6 +143,8 @@
     <ClInclude Include="src\scene\CurseBorder.h" />
     <ClInclude Include="src\scene\RoomPlay.h" />
     <ClInclude Include="src\scene\RoomProgress.h" />
+    <ClInclude Include="src\scene\MagicTimer.h" />
+    <ClInclude Include="src\story\PrinceMagic.h" />
     <ClInclude Include="src\scene\Scene.h" />
     <ClInclude Include="src\scene\StoryScenes.h" />
     <ClInclude Include="src\scene\StoryView.h" />
@@ -160,6 +166,15 @@
     <Text Include="assets\sprites\doors\room08.txt" />
     <Text Include="assets\sprites\doors\room09.txt" />
     <Text Include="assets\sprites\doors\room10.txt" />
+    <Text Include="assets\sprites\attacks\room01.txt" />
+    <Text Include="assets\sprites\attacks\room02.txt" />
+    <Text Include="assets\sprites\attacks\room03.txt" />
+    <Text Include="assets\sprites\attacks\room04.txt" />
+    <Text Include="assets\sprites\attacks\room05.txt" />
+    <Text Include="assets\sprites\attacks\room06.txt" />
+    <Text Include="assets\sprites\attacks\room07.txt" />
+    <Text Include="assets\sprites\attacks\room08.txt" />
+    <Text Include="assets\sprites\attacks\room09.txt" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>
