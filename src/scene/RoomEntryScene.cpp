@@ -1,20 +1,13 @@
 ﻿#include "scene/RoomEntryScene.h"
 #include <algorithm>
-#include <chrono>
 #include <string>
 #include "scene/Characters.h"
 #include "scene/DoorArt.h"
-#include "scene/PixelCanvas.h"
+#include "scene/Stage.h"
 #include "scene/StoryScenes.h"
 #include "scene/StoryView.h"
 
 namespace {
-constexpr int kCanvasX = 4;
-constexpr int kCanvasWidth = 72;
-constexpr int kMaxRows = 32;
-constexpr int kHeaderRows = StoryView::kBannerRows + 1;
-constexpr int kTickMs = 15;
-
 // 장면 시간표 (초)
 constexpr double kWaitSeconds = 0.8;       // 걷기 전
 constexpr double kStepSeconds = 0.2;       // 한 걸음
@@ -74,9 +67,7 @@ private:
 
 std::unique_ptr<Scene> RoomEntryScene::run(GameContext& context)
 {
-    using Clock = std::chrono::steady_clock;
-
-    const RoomData& room = context.castle.room(roomNumber_);
+    const RoomData& room = this->room(context);
     const DoorArt door(roomNumber_);
     const Animation& prince = characters::prince();
     Console& console = context.console;
@@ -84,28 +75,23 @@ std::unique_ptr<Scene> RoomEntryScene::run(GameContext& context)
     console.clear();
     console.drainKeys();
 
-    const int rows = std::min(console.rows() - kHeaderRows, kMaxRows);
-    PixelCanvas canvas(console, kCanvasX, kHeaderRows, kCanvasWidth, rows);
+    Stage stage(console);
+    PixelCanvas& canvas = stage.canvas();
     StoryView(console).banner(room);
 
-    const int doorX = (canvas.width() - door.width()) / 2;
-    const int pathX = (canvas.width() - door.path().width()) / 2;
-    const int princeX = (canvas.width() - prince.width()) / 2;
+    const int doorX = stage.centerX(door.width());
+    const int princeX = stage.centerX(prince.width());
     const int insideY = door.height() - prince.height();
     const int startY = std::max(canvas.height() - prince.height(), insideY);
     const EntryTimeline timeline(startY, std::min(startY, insideY + kOpenDistance), insideY);
 
-    const auto start = Clock::now();
-    while (true) {
-        const double t = std::chrono::duration<double>(Clock::now() - start).count();
-        if (timeline.finished(t) || console.pollKey()) break;
-
+    while (!timeline.finished(stage.elapsed())) {
+        const double t = stage.elapsed();
         canvas.clear();
-        for (int y = door.height(); y < canvas.height(); y += door.path().height()) canvas.draw(door.path(), pathX, y);
+        stage.drawColumn(door.path(), door.height());
         canvas.draw(timeline.door(door, t), doorX, 0);
         if (timeline.princeVisible(t)) canvas.draw(prince.frameAt(t), princeX, timeline.princeY(t));
-        canvas.present();
-        console.sleepMs(kTickMs);
+        if (!stage.nextFrame()) break;
     }
     console.drainKeys();
     return std::make_unique<RoomIntroScene>(roomNumber_);

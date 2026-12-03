@@ -32,8 +32,9 @@ CharInfo charAt(const std::string& s, std::size_t i)
     else if ((c & 0xF0) == 0xE0) { len = 3; cp = c & 0x0F; }
     else if ((c & 0xF8) == 0xF0) { len = 4; cp = c & 0x07; }
     if (i + len > s.size()) return { 1, 1 };
-    for (int k = 1; k < len; ++k)
+    for (int k = 1; k < len; ++k) {
         cp = (cp << 6) | (static_cast<unsigned char>(s[i + k]) & 0x3F);
+    }
     return { len, isWide(cp) ? 2 : 1 };
 }
 

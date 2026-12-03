@@ -5,7 +5,7 @@
 
 std::unique_ptr<Scene> PlayScene::run(GameContext& context)
 {
-    const RoomData& room = context.castle.room(roomNumber_);
+    const RoomData& room = this->room(context);
     const int scoreAtEntry = context.score;
 
     RoomPlay play(context.console, context.audio, room, context.seeds(), context.score);

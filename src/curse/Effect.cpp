@@ -83,12 +83,12 @@ ShoveEffect::ShoveEffect(int dx)
 
 void ShoveEffect::trigger(Playfield& field)
 {
-    moved_ = field.shove(dx_);
+    hasMoved_ = field.shove(dx_);
 }
 
 std::string ShoveEffect::activeText() const
 {
-    return moved_ ? "블록이 밀려났다" : "벽에 막혀 버텼다";
+    return hasMoved_ ? "블록이 밀려났다" : "벽에 막혀 버텼다";
 }
 
 void PoisonEffect::trigger(Playfield& field)

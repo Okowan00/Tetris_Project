@@ -86,8 +86,9 @@ void playMelody(const std::deque<Note>& notes)
         std::memcpy(&wav[44 + 2 * i], &s, 2);
     }
 
-    if (PlaySoundA(reinterpret_cast<LPCSTR>(wav.data()), nullptr, SND_MEMORY | SND_SYNC | SND_NODEFAULT))
+    if (PlaySoundA(reinterpret_cast<LPCSTR>(wav.data()), nullptr, SND_MEMORY | SND_SYNC | SND_NODEFAULT)) {
         return;
+    }
     for (const Note& note : notes) {                // 출력 장치를 못 쓰면 예전 방식으로
         if (note.frequency == 0) Sleep(note.durationMs);
         else Beep(note.frequency, note.durationMs);
@@ -267,8 +268,9 @@ void BeepAudio::musicLoop()
         } else if (!musicOn_ && out) {
             close();
         } else if (out) {
-            for (WAVEHDR& h : headers)
+            for (WAVEHDR& h : headers) {
                 if (h.dwFlags & WHDR_DONE) waveOutWrite(out, &h, sizeof h);
+            }
         }
         musicWake_.wait_for(lock, std::chrono::milliseconds(50));
     }

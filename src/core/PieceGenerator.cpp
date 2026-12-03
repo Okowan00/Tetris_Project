@@ -8,8 +8,9 @@ PieceGenerator::PieceGenerator(std::mt19937& rng, int stickRate)
 
 int PieceGenerator::next(int giantChance)
 {
-    if (giantChance > 0 && static_cast<int>(rng_() % 100) < giantChance)
+    if (giantChance > 0 && static_cast<int>(rng_() % 100) < giantChance) {
         return Tetromino::kGiantT;
+    }
 
     // 원본: i = rand() % 100; if (i <= stick_rate) return 0; return rand() % 6 + 1;
     const int roll = static_cast<int>(rng_() % 100);

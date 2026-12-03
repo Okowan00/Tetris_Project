@@ -25,6 +25,19 @@ struct GameContext {
 // Game은 장면 종류를 모른 채 run()만 반복 호출한다 (상태 패턴).
 class Scene {
 public:
+    Scene() = default;
+    Scene(const Scene&) = delete;                  // 다형성 부모: 값 복사·대입으로 인한 슬라이싱 방지
+    Scene& operator=(const Scene&) = delete;
     virtual ~Scene() = default;
     virtual std::unique_ptr<Scene> run(GameContext& context) = 0;
+};
+
+// 특정 방에 속한 장면들(입장, 인트로, 플레이, 클리어, 실패, 게임오버)의 공통 부모.
+// 방 번호를 한 곳에서 관리한다. run()은 정의하지 않으므로 여전히 추상 클래스다.
+class RoomScene : public Scene {
+protected:
+    explicit RoomScene(int roomNumber) : roomNumber_(roomNumber) {}
+    const RoomData& room(const GameContext& context) const { return context.castle.room(roomNumber_); }
+
+    const int roomNumber_;   // 생성할 때 정해지고 바뀌지 않는다
 };

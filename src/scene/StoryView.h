@@ -13,7 +13,7 @@ public:
     explicit StoryView(Console& console);
 
     void beginPage(Color frameColor);                          // 화면 지우고 테두리
-    void printCentered(int y, const std::string& text, Color color);
+    void drawCentered(int y, const std::string& text, Color color);
     void typeLines(int y, const std::vector<StoryLine>& lines);   // 키를 누르면 한 번에 출력
     void footer(const std::string& text);
     Input waitKey();

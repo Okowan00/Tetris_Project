@@ -220,7 +220,7 @@ classDiagram
 | `STAGE stage_data[10]` | `RoomData` (`Castle.cpp` 표) |
 | `strike_check()` | `Board::collides()` |
 | `merge_block()` | `Board::merge()` → `Playfield::lock()` |
-| `check_full_line()` | `Board::fullLines()`/`removeLine()` + `PlayView::animateLineClear()` |
+| `check_full_line()` | `Board::fullRows()`/`removeRow()` + `PlayView::animateLineClear()` |
 | `move_block()` 반환 0/1/2 | `Playfield::tryFall()` + `lock()` + `isToppedOut()` |
 | `make_new_block()` | `PieceGenerator::next()` |
 | `block_start()` | `Tetromino::resetPosition()` |

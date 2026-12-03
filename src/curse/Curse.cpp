@@ -22,11 +22,7 @@ Curse::Curse(std::string name, std::string description,
 
 void Curse::fire(Playfield& field)
 {
-    for (const auto& effect : effects_) {
-        if (auto* instant = dynamic_cast<InstantEffect*>(effect.get())) {
-            instant->trigger(field);
-        }
-    }
+    for (const auto& effect : effects_) effect->trigger(field);   // 지속 효과는 기본 구현(아무 일 없음)
     flashUntil_ = now_ + kFlashSeconds;
 }
 
@@ -48,11 +44,7 @@ bool Curse::onLock(Playfield& field)
 void Curse::applyTo(Rules& rules) const
 {
     if (!trigger_->isActive()) return;
-    for (const auto& effect : effects_) {
-        if (const auto* rule = dynamic_cast<const RuleEffect*>(effect.get())) {
-            rule->modify(rules);
-        }
-    }
+    for (const auto& effect : effects_) effect->modify(rules);    // 순간 효과는 기본 구현(아무 일 없음)
 }
 
 bool Curse::isActive() const

@@ -1,4 +1,4 @@
-#include "story/PrinceMagic.h"
+﻿#include "story/PrinceMagic.h"
 
 void PrinceMagic::acquire(int stageNumber)
 {

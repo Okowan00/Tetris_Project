@@ -1,21 +1,15 @@
 ﻿#include "scene/FinalAttackScene.h"
 #include <algorithm>
-#include <chrono>
 #include <cmath>
 #include <string>
 #include <vector>
 #include "scene/Characters.h"
-#include "scene/PixelCanvas.h"
+#include "scene/Stage.h"
 #include "scene/StoryScenes.h"
 #include "scene/StoryView.h"
 
 namespace {
-// 화면 배치는 RoomEntryScene과 같다
-constexpr int kCanvasX = 4;
-constexpr int kCanvasWidth = 72;
-constexpr int kMaxRows = 32;
-constexpr int kHeaderRows = StoryView::kBannerRows + 1;
-constexpr int kTickMs = 15;
+// 화면 배치는 Stage가 정하므로 RoomEntryScene과 같다
 constexpr double kPi = 3.14159265358979;
 
 // 공격 하나의 시간표 (초). 합이 kAttackSeconds = 4초
@@ -59,8 +53,6 @@ int px(double v) { return static_cast<int>(std::lround(v)); }
 
 std::unique_ptr<Scene> FinalAttackScene::run(GameContext& context)
 {
-    using Clock = std::chrono::steady_clock;
-
     std::vector<int> rooms;   // 힘을 얻은 방 번호, 작은 번호부터
     for (int n = 1; n <= kAttackRooms; ++n) {
         if (context.magic.has(n)) rooms.push_back(n);
@@ -75,11 +67,11 @@ std::unique_ptr<Scene> FinalAttackScene::run(GameContext& context)
     console.clear();
     console.drainKeys();
 
-    const int rows = std::min(console.rows() - kHeaderRows, kMaxRows);
-    PixelCanvas canvas(console, kCanvasX, kHeaderRows, kCanvasWidth, rows);
+    Stage stage(console);
+    PixelCanvas& canvas = stage.canvas();
 
-    const int witchX = (canvas.width() - witch.width()) / 2;
-    const int princeX = (canvas.width() - prince.width()) / 2;
+    const int witchX = stage.centerX(witch.width());
+    const int princeX = stage.centerX(prince.width());
     const int princeY = std::max(canvas.height() - prince.height(), witch.height());
     const double centerX = canvas.width() / 2.0;
     const double hitY = witch.height() / 2.0;   // 탄환이 마녀에게 닿는 높이 (가운데)
@@ -90,18 +82,14 @@ std::unique_ptr<Scene> FinalAttackScene::run(GameContext& context)
     for (int room : rooms) particles.emplace_back(context.castle.room(room).themeColor);
 
     int bannerShown = -1;
-    const auto start = Clock::now();
-    while (true) {
-        const double t = std::chrono::duration<double>(Clock::now() - start).count();
-        if (t >= total || console.pollKey()) break;
-
+    while (stage.elapsed() < total) {
+        const double t = stage.elapsed();
         const double attackT = t - kStartSeconds;
         if (attackT < 0.0) {   // 첫 공격 전: 둘이 마주 서 있다
             canvas.clear();
             canvas.draw(witch.frameAt(t), witchX, 0);
             canvas.draw(prince.frameAt(t), princeX, princeY);
-            canvas.present();
-            console.sleepMs(kTickMs);
+            if (!stage.nextFrame()) break;
             continue;
         }
 
@@ -166,8 +154,7 @@ std::unique_ptr<Scene> FinalAttackScene::run(GameContext& context)
 
         if (witchVisible) canvas.draw(witch.frameAt(t), witchX + shake, 0);
         canvas.draw(prince.frameAt(t), princeX + shake / 2, princeY);
-        canvas.present();
-        console.sleepMs(kTickMs);
+        if (!stage.nextFrame()) break;
     }
     console.drainKeys();
     return std::make_unique<EndingScene>();
