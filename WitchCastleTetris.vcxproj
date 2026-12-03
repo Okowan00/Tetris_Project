@@ -41,6 +41,7 @@
       <SDLCheck>true</SDLCheck>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <AdditionalIncludeDirectories>$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       
@@ -56,6 +57,7 @@
       <SDLCheck>true</SDLCheck>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <AdditionalIncludeDirectories>$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <Optimization>MaxSpeed</Optimization>
@@ -94,6 +96,7 @@
     <ClCompile Include="src\scene\RoomEntryScene.cpp" />
     <ClCompile Include="src\scene\Banner.cpp" />
     <ClCompile Include="src\scene\RoomFailScene.cpp" />
+    <ClCompile Include="src\scene\Stage.cpp" />
     <ClCompile Include="src\scene\Sprite.cpp" />
     <ClCompile Include="src\scene\SpriteView.cpp" />
     <ClCompile Include="src\scene\CurseBorder.cpp" />
@@ -138,6 +141,7 @@
     <ClInclude Include="src\scene\RoomEntryScene.h" />
     <ClInclude Include="src\scene\Banner.h" />
     <ClInclude Include="src\scene\RoomFailScene.h" />
+    <ClInclude Include="src\scene\Stage.h" />
     <ClInclude Include="src\scene\Sprite.h" />
     <ClInclude Include="src\scene\SpriteView.h" />
     <ClInclude Include="src\scene\CurseBorder.h" />

@@ -54,7 +54,7 @@ bool Board::merge(const Tetromino& piece)
     return inside;
 }
 
-std::vector<int> Board::fullLines() const
+std::vector<int> Board::fullRows() const
 {
     std::vector<int> rows;
     for (int r = 0; r < kPlayRows; ++r) {
@@ -67,7 +67,7 @@ std::vector<int> Board::fullLines() const
     return rows;
 }
 
-void Board::removeLine(int row)
+void Board::removeRow(int row)
 {
     for (int r = row; r > 0; --r) {
         for (int c = kFirstCol; c <= kLastCol; ++c) cells_[r][c] = cells_[r - 1][c];

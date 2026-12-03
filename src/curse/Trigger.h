@@ -5,6 +5,9 @@
 // 같은 발동 조건을 여러 저주가 재사용한다. 예: PeriodicTrigger는 7개 방에서 사용.
 class Trigger {
 public:
+    Trigger() = default;
+    Trigger(const Trigger&) = delete;              // 다형성 부모: 값 복사·대입으로 인한 슬라이싱 방지
+    Trigger& operator=(const Trigger&) = delete;
     virtual ~Trigger() = default;
 
     // 시간이 흐를 때 호출. 이번 호출에서 막 발동했으면 true

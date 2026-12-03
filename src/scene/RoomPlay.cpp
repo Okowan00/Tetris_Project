@@ -233,7 +233,7 @@ void RoomPlay::render(const Rules& rules)
     hud.score = progress_.score();
     if (rules.timeLimit) {
         hud.seconds = *rules.timeLimit - elapsed_;
-        hud.countdown = true;
+        hud.isCountdown = true;
     } else {
         hud.seconds = elapsed_;
     }

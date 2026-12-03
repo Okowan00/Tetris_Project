@@ -90,6 +90,9 @@
     <ClCompile Include="src\scene\RoomFailScene.cpp">
       <Filter></Filter>
     </ClCompile>
+    <ClCompile Include="src\scene\Stage.cpp">
+      <Filter></Filter>
+    </ClCompile>
     <ClCompile Include="src\scene\Sprite.cpp">
       <Filter></Filter>
     </ClCompile>
@@ -216,6 +219,9 @@
       <Filter></Filter>
     </ClInclude>
     <ClInclude Include="src\scene\RoomFailScene.h">
+      <Filter></Filter>
+    </ClInclude>
+    <ClInclude Include="src\scene\Stage.h">
       <Filter></Filter>
     </ClInclude>
     <ClInclude Include="src\scene\Sprite.h">

@@ -18,7 +18,7 @@ constexpr int kCenterX = PlayView::kOriginX + Board::kCols;   // 판의 가운�
 } // namespace
 
 PlayView::PlayView(Console& console)
-    : con_(console),
+    : console_(console),
       showCharacters_(console.rows() >= characters::witch().textRows() + Board::kRows + characters::prince().textRows()),
       originY_(showCharacters_ ? characters::witch().textRows() : kOriginY),
       witch_(console, characters::witch(), kCenterX - characters::witch().width() / 2, 0),
@@ -53,9 +53,9 @@ PlayView::Cell PlayView::cellFor(CellType type, Color wallColor)
 
 void PlayView::putCell(int screenX, int screenY, const Cell& cell)
 {
-    con_.moveTo(screenX, screenY);
-    con_.setColor(cell.fg, cell.bg);
-    con_.write(cell.text);
+    console_.moveTo(screenX, screenY);
+    console_.setColor(cell.fg, cell.bg);
+    console_.write(cell.text);
 }
 
 void PlayView::drawCharacters(double seconds)
@@ -142,7 +142,7 @@ void PlayView::drawNext(std::optional<int> shape, Color frameColor)
         }
     }
     if (!nextLabelDrawn_) {
-        con_.print(kPanelX + kNextSize * 2 + 2, originY_ + 2, "NEXT", Color::Gray);
+        console_.print(kPanelX + kNextSize * 2 + 2, originY_ + 2, "NEXT", Color::Gray);
         nextLabelDrawn_ = true;
     }
 }
@@ -153,7 +153,7 @@ void PlayView::hudLine(int y, const std::string& text, Color color)
     if (it != hudCache_.end() && it->second.first == text && it->second.second == color) return;
     hudCache_[y] = { text, color };
 
-    con_.print(kPanelX, y + originY_ - kOriginY, text::fit(text, kPanelWidth), color);
+    console_.print(kPanelX, y + originY_ - kOriginY, text::fit(text, kPanelWidth), color);
 }
 
 void PlayView::drawHud(const HudInfo& hud)
@@ -175,11 +175,11 @@ void PlayView::drawHud(const HudInfo& hud)
     std::snprintf(buf, sizeof(buf), "점수        %d", hud.score);
     hudLine(y++, buf, Color::Gray);
 
-    int sec = static_cast<int>(hud.seconds + (hud.countdown ? 0.999 : 0.0));
+    int sec = static_cast<int>(hud.seconds + (hud.isCountdown ? 0.999 : 0.0));
     if (sec < 0) sec = 0;
     std::snprintf(buf, sizeof(buf), "%s   %02d:%02d",
-                  hud.countdown ? "남은 시간" : "경과 시간", sec / 60, sec % 60);
-    hudLine(y++, buf, hud.countdown ? Color::Yellow : Color::Gray);
+                  hud.isCountdown ? "남은 시간" : "경과 시간", sec / 60, sec % 60);
+    hudLine(y++, buf, hud.isCountdown ? Color::Yellow : Color::Gray);
 
     if (hud.magicExpired) {
         hudLine(16, "마법 획득 불가 (시간 초과)", Color::Red);
@@ -198,7 +198,7 @@ void PlayView::drawHud(const HudInfo& hud)
 void PlayView::drawStatus(const std::string& message, Color color)
 {
     hudLine(kStatusY, message, color);
-    con_.flush();
+    console_.flush();
 }
 
 void PlayView::animateLineClear(const std::vector<int>& rows)
@@ -212,8 +212,8 @@ void PlayView::animateLineClear(const std::vector<int>& rows)
             for (int c = Board::kFirstCol; c <= Board::kLastCol; ++c) {
                 putCell(kOriginX + c * 2, originY_ + row, cell);
                 shown_[row][c] = cell;
-                con_.flush();
-                con_.sleepMs(10);
+                console_.flush();
+                console_.sleepMs(10);
             }
         }
     }

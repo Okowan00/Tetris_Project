@@ -125,7 +125,7 @@ void testLineClear()
               result.fullRows == std::vector<int>{Board::kPlayRows - 2, Board::kPlayRows - 1},
           "Detect two rows in top-to-bottom order");
     field.clearRows(result.fullRows);
-    check(field.board().fullLines().empty(), "Both rows removed");
+    check(field.board().fullRows().empty(), "Both rows removed");
     for (int row = 0; row < Board::kPlayRows; ++row) {
         for (int col = Board::kFirstCol; col <= Board::kLastCol; ++col) {
             const bool marker = col == 1 && row >= Board::kPlayRows - 4;
@@ -138,7 +138,7 @@ void testLineClear()
     Board board;
     Tetromino floating(0);
     check(board.merge(floating.moved(1 - floating.x(), 5 - floating.y())), "Place floating I");
-    board.removeLine(Board::kPlayRows - 1);
+    board.removeRow(Board::kPlayRows - 1);
     for (int col = 1; col <= 4; ++col) {
         check(board.at(5, col) == CellType::Empty && board.at(6, col) == CellType::Block &&
                   board.at(Board::kPlayRows - 1, col) == CellType::Empty, "Floating cells drop one row only");

@@ -48,7 +48,7 @@ void StoryView::beginPage(Color frameColor)
     console_.drainKeys();
 }
 
-void StoryView::printCentered(int y, const std::string& text, Color color)
+void StoryView::drawCentered(int y, const std::string& text, Color color)
 {
     console_.print(centerX(text), y, text, color);
 }
@@ -84,7 +84,7 @@ void StoryView::typeLines(int y, const std::vector<StoryLine>& lines)
 
 void StoryView::footer(const std::string& text)
 {
-    printCentered(kFrameBottom - 2, text, Color::DarkGray);
+    drawCentered(kFrameBottom - 2, text, Color::DarkGray);
     console_.flush();
 }
 

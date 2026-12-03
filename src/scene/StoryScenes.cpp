@@ -32,9 +32,9 @@ std::unique_ptr<Scene> TitleScene::run(GameContext& context)
     view.beginPage(Color::DarkViolet);
 
     int y = 3;
-    for (const char* line : kCastleArt) view.printCentered(y++, line, Color::Violet);
-    view.printCentered(11, "W I T C H ' S   C A S T L E", Color::White);
-    view.printCentered(13, "마녀의 성 - 열 개의 방과 열 개의 저주", Color::Gray);
+    for (const char* line : kCastleArt) view.drawCentered(y++, line, Color::Violet);
+    view.drawCentered(11, "W I T C H ' S   C A S T L E", Color::White);
+    view.drawCentered(13, "마녀의 성 - 열 개의 방과 열 개의 저주", Color::Gray);
 
     const std::string menu[] = {
         "1.  이야기 시작             ",
@@ -66,7 +66,7 @@ std::unique_ptr<Scene> RoomSelectScene::run(GameContext& context)
 {
     StoryView view(context.console);
     view.beginPage(Color::DarkViolet);
-    view.printCentered(3, "어느 방으로 들어가시겠습니까?", Color::White);
+    view.drawCentered(3, "어느 방으로 들어가시겠습니까?", Color::White);
 
     const int count = context.castle.roomCount();
     for (int n = 1; n <= count; ++n) {
@@ -105,7 +105,7 @@ std::unique_ptr<Scene> PrologueScene::run(GameContext& context)
 // ---------- 방 입장 ----------
 std::unique_ptr<Scene> RoomIntroScene::run(GameContext& context)
 {
-    const RoomData& room = context.castle.room(roomNumber_);
+    const RoomData& room = this->room(context);
     StoryView view(context.console);
 
     // 장(Chapter)이 바뀌는 첫 방이면 장 제목 화면을 먼저 보여 준다
@@ -113,7 +113,7 @@ std::unique_ptr<Scene> RoomIntroScene::run(GameContext& context)
         || context.castle.room(roomNumber_ - 1).chapter != room.chapter;
     if (newChapter) {
         view.beginPage(room.themeColor);
-        view.printCentered(5, context.script.chapterTitle(room.chapter), Color::White);
+        view.drawCentered(5, context.script.chapterTitle(room.chapter), Color::White);
         view.typeLines(9, context.script.chapterOpening(room.chapter));
         view.footer("아무 키나 누르세요");
         view.waitKey();
@@ -121,8 +121,8 @@ std::unique_ptr<Scene> RoomIntroScene::run(GameContext& context)
 
     const auto curse = CurseBook::create(roomNumber_);
     view.beginPage(room.themeColor);
-    view.printCentered(3, "제 " + std::to_string(room.number) + " 방", Color::DarkGray);
-    view.printCentered(5, room.title, room.themeColor);
+    view.drawCentered(3, "제 " + std::to_string(room.number) + " 방", Color::DarkGray);
+    view.drawCentered(5, room.title, room.themeColor);
 
     std::vector<StoryLine> lines;
     for (const auto& part : text::wrap("\"" + room.witchLine + "\"", 64)) lines.push_back({ part, Color::Violet });
@@ -140,7 +140,7 @@ std::unique_ptr<Scene> RoomIntroScene::run(GameContext& context)
 // ---------- 방 클리어 ----------
 std::unique_ptr<Scene> RoomClearScene::run(GameContext& context)
 {
-    const RoomData& room = context.castle.room(roomNumber_);
+    const RoomData& room = this->room(context);
     const bool last = context.castle.isLastRoom(roomNumber_);
     std::optional<std::string> nextTitle;
     if (!last) nextTitle = context.castle.room(roomNumber_ + 1).title;
@@ -148,7 +148,7 @@ std::unique_ptr<Scene> RoomClearScene::run(GameContext& context)
     StoryView view(context.console);
     view.beginPage(room.themeColor);
     view.typeLines(7, context.script.roomCleared(room, nextTitle));
-    view.printCentered(15, earnedMagic_ ? room.magicName + " 마법을 획득하였습니다."
+    view.drawCentered(15, earnedMagic_ ? room.magicName + " 마법을 획득하였습니다."
                                         : "마법 획득 실패 (시간 초과)",
                        earnedMagic_ ? Color::SkyBlue : Color::Red);
     view.footer(last ? "아무 키나 누르세요" : "아무 키나 누르면 다음 방으로");
@@ -161,19 +161,21 @@ std::unique_ptr<Scene> RoomClearScene::run(GameContext& context)
 // ---------- 게임오버 ----------
 std::unique_ptr<Scene> GameOverScene::run(GameContext& context)
 {
-    const RoomData& room = context.castle.room(roomNumber_);
+    const RoomData& room = this->room(context);
     StoryView view(context.console);
     view.beginPage(Color::DarkRed);
-    view.printCentered(4, "G A M E   O V E R", Color::Red);
+    view.drawCentered(4, "G A M E   O V E R", Color::Red);
     view.typeLines(7, context.script.roomFailed(room, reason_));
     view.footer("R  다시 도전          Q  타이틀로");
 
     while (true) {
         const Input in = view.waitKey();
-        if (isChar(in, 'r') || in.key == Key::Enter || in.key == Key::Space)
+        if (isChar(in, 'r') || in.key == Key::Enter || in.key == Key::Space) {
             return std::make_unique<PlayScene>(roomNumber_);
-        if (isChar(in, 'q') || in.key == Key::Escape)
+        }
+        if (isChar(in, 'q') || in.key == Key::Escape) {
             return std::make_unique<TitleScene>();
+        }
     }
 }
 

@@ -22,7 +22,7 @@ struct HudInfo {
     int targetLines = 0;
     int score = 0;
     double seconds = 0.0;      // 경과 시간 또는 남은 시간
-    bool countdown = false;    // true면 seconds가 남은 시간
+    bool isCountdown = false;    // true면 seconds가 남은 시간
     int magicSeconds = 0;
     bool magicExpired = false;
 };
@@ -54,15 +54,15 @@ private:
         const char* text;
         Color fg;
         Color bg;
-        bool operator==(const Cell& o) const { return text == o.text && fg == o.fg && bg == o.bg; }
-        bool operator!=(const Cell& o) const { return !(*this == o); }
+        bool operator==(const Cell& other) const { return text == other.text && fg == other.fg && bg == other.bg; }
+        bool operator!=(const Cell& other) const { return !(*this == other); }
     };
 
     static constexpr int kNextSize = 6;   // 테두리 포함 6x6
 
     using Frame = std::array<std::array<Cell, Board::kCols>, Board::kRows>;
 
-    Console& con_;
+    Console& console_;
     bool showCharacters_;   // 창이 충분히 높으면 판 위에 마녀, 아래에 왕자를 그린다
     int originY_;
     SpriteView witch_;

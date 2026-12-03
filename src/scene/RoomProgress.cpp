@@ -1,4 +1,4 @@
-#include "scene/RoomProgress.h"
+﻿#include "scene/RoomProgress.h"
 
 RoomProgress::RoomProgress(int& score, int roomNumber, int targetLines)
     : score_(score),

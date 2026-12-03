@@ -11,6 +11,9 @@
 // 게임 코드는 이 인터페이스만 알기 때문에 windows.h에 묶이지 않는다.
 class Console {
 public:
+    Console() = default;
+    Console(const Console&) = delete;              // 다형성 부모: 값 복사·대입으로 인한 슬라이싱 방지
+    Console& operator=(const Console&) = delete;
     virtual ~Console() = default;
 
     virtual void moveTo(int x, int y) = 0;                                // gotoxy

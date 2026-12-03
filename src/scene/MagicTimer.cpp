@@ -1,4 +1,4 @@
-#include "scene/MagicTimer.h"
+﻿#include "scene/MagicTimer.h"
 
 void MagicTimer::start(Clock::time_point now)
 {

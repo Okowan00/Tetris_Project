@@ -1,13 +1,13 @@
 ﻿#include "story/StoryScript.h"
-#include "platform/ResourcePath.h"
 
 #include <fstream>
 #include <sstream>
 #include <string>
 #include <vector>
 
-namespace
-{
+#include "platform/ResourcePath.h"
+
+namespace {
     // TXT 파일에서 [Color] 형식의 색상 태그를 읽는다.
     Color parseColor(const std::string& name)
     {
@@ -29,8 +29,7 @@ namespace
         std::vector<StoryLine> lines;
         std::ifstream file(resourcePath("story/" + filename));
 
-        if (!file.is_open())
-        {
+        if (!file.is_open()) {
             lines.push_back({
                 "[Story file not found: " + filename + "]",
                 Color::Red
@@ -41,8 +40,7 @@ namespace
         std::string line;
         Color color = Color::Gray;
 
-        while (std::getline(file, line))
-        {
+        while (std::getline(file, line)) {
             // 파일 맨 앞의 BOM(보이지 않는 문자) 제거
             if (line.rfind("\xEF\xBB\xBF", 0) == 0) line.erase(0, 3);
 
@@ -51,8 +49,7 @@ namespace
 
             // 색 태그 처리
             size_t endTag = line.find(']');
-            if (!line.empty() && line[0] == '[' && endTag != std::string::npos)
-            {
+            if (!line.empty() && line[0] == '[' && endTag != std::string::npos) {
                 color = parseColor(line.substr(1, endTag - 1));
                 line = line.substr(endTag + 1);
 
@@ -72,13 +69,11 @@ namespace
         const std::string& from,
         const std::string& to)
     {
-        if (from.empty())
-            return;
+        if (from.empty()) return;
 
         std::size_t pos = 0;
 
-        while ((pos = text.find(from, pos)) != std::string::npos)
-        {
+        while ((pos = text.find(from, pos)) != std::string::npos) {
             text.replace(pos, from.length(), to);
             pos += to.length();
         }
@@ -90,12 +85,11 @@ namespace
         const std::string& from,
         const std::string& to)
     {
-        for (auto& line : lines)
-        {
+        for (auto& line : lines) {
             replaceText(line.text, from, to);
         }
     }
-}
+} // namespace
 
 
 // ============================================================
@@ -114,8 +108,7 @@ std::vector<StoryLine> StoryScript::prologue() const
 
 std::string StoryScript::chapterTitle(Chapter chapter) const
 {
-    switch (chapter)
-    {
+    switch (chapter) {
     case Chapter::Rising:
         return "제1장  성의 아래층";
 
@@ -136,8 +129,7 @@ std::string StoryScript::chapterTitle(Chapter chapter) const
 
 std::vector<StoryLine> StoryScript::chapterOpening(Chapter chapter) const
 {
-    switch (chapter)
-    {
+    switch (chapter) {
     case Chapter::Rising:
         return loadStoryFile("chapter_rising.txt");
 
@@ -178,16 +170,13 @@ std::vector<StoryLine> StoryScript::roomCleared(
 
     replaceInLines(lines, "{ROOM_TITLE}", room.title);
 
-    if (nextRoomTitle)
-    {
+    if (nextRoomTitle) {
         replaceInLines(
             lines,
             "{NEXT_ROOM_TITLE}",
             *nextRoomTitle
         );
-    }
-    else
-    {
+    } else {
         replaceInLines(
             lines,
             "{NEXT_ROOM_TITLE}",

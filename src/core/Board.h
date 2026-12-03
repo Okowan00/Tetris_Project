@@ -26,8 +26,8 @@ public:
     bool collides(const Tetromino& piece) const;    // 원본 strike_check
     bool merge(const Tetromino& piece);             // 원본 merge_block, 천장 위에 걸치면 false
 
-    std::vector<int> fullLines() const;             // 가득 찬 줄 번호 (위쪽부터)
-    void removeLine(int row);                       // 그 줄을 지우고 윗줄을 내림
+    std::vector<int> fullRows() const;             // 가득 찬 줄 번호 (위쪽부터)
+    void removeRow(int row);                       // 그 줄을 지우고 윗줄을 내림
 
     // 9번 심연의 방: 바닥에서 구멍 한 칸 뚫린 줄이 올라옴. 맨 윗줄이 밀려나면 false
     bool pushGarbageRow(std::mt19937& rng);
